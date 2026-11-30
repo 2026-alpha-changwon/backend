@@ -1,6 +1,6 @@
 """R05 주간 계획과 오늘 확정된 방문을 조회합니다."""
 
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -18,7 +18,8 @@ _PLAN_ROWS = VISIBLE_CLIENTS_CTE + """
 , plan_rows AS (
     SELECT plan.id AS plan_id, plan.version, plan.client_id,
            client.client_number, client.name AS client_name, client.region_id, client.region_name,
-           client.latitude, client.longitude, plan.week_start, plan.batch_id, plan.risk_snapshot_id,
+           client.latitude, client.longitude, plan.week_start, plan.batch_id, batch.as_of_at AS batch_as_of_at,
+           plan.risk_snapshot_id,
            plan.recommended_channel, plan.channel, plan.rank, plan.recommendation_reason,
            plan.review_status, plan.execution_status, plan.scheduled_at,
            plan.defer_reason, plan.channel_change_reason
@@ -27,7 +28,11 @@ _PLAN_ROWS = VISIBLE_CLIENTS_CTE + """
     JOIN plan_batches batch ON batch.id = plan.batch_id
                            AND batch.organization_id = client.organization_id
                            AND batch.week_start = plan.week_start
-                           AND batch.as_of_at <= transaction_timestamp()
+                           AND batch.as_of_at <= %(queried_at)s
+                           AND (
+                               batch.ranking_policy ->> 'source' IS DISTINCT FROM 'AUTO'
+                               OR batch.ranking_policy ->> 'scope_worker_id' = %(user_id)s::text
+                           )
     JOIN client_assignments assignment ON assignment.id = plan.assignment_id
                                       AND assignment.client_id = client.id
                                       AND assignment.worker_id = %(user_id)s
@@ -39,7 +44,7 @@ _PLAN_ROWS = VISIBLE_CLIENTS_CTE + """
 
 def _query_context(connection: Connection, user_id: UUID) -> dict:
     row = connection.execute(
-        "SELECT organization_id, transaction_timestamp() AS queried_at FROM users WHERE id = %s AND is_active",
+        "SELECT organization_id, statement_timestamp() AS queried_at FROM users WHERE id = %s AND is_active",
         (user_id,),
     ).fetchone()
     if row is None:
@@ -47,21 +52,37 @@ def _query_context(connection: Connection, user_id: UUID) -> dict:
     return row
 
 
-def list_plans(connection: Connection, user_id: UUID, query: PlanListQuery) -> PlanListData:
-    context = _query_context(connection, user_id)
-    batch = connection.execute(
+def find_latest_plan_batch(
+    connection: Connection, user_id: UUID, organization_id: UUID, week_start: date, queried_at: datetime,
+) -> dict | None:
+    return connection.execute(
         """
-        SELECT id, as_of_at, generation FROM plan_batches
-        WHERE organization_id = %s AND week_start = %s AND as_of_at <= transaction_timestamp()
+        SELECT id, as_of_at, generation, ranking_policy
+        FROM plan_batches
+        WHERE organization_id = %s AND week_start = %s AND as_of_at <= %s
+          AND (
+              ranking_policy ->> 'source' IS DISTINCT FROM 'AUTO'
+              OR ranking_policy ->> 'scope_worker_id' = %s
+          )
         ORDER BY generation DESC LIMIT 1
         """,
-        (context["organization_id"], query.week_start),
+        (organization_id, week_start, queried_at, str(user_id)),
     ).fetchone()
+
+
+def list_plans(connection: Connection, user_id: UUID, query: PlanListQuery) -> PlanListData:
+    context = _query_context(connection, user_id)
+    batch = find_latest_plan_batch(connection, user_id, context["organization_id"], query.week_start, context["queried_at"])
     items = []
     total = 0
     if batch is not None:
-        params = {"user_id": user_id, "batch_id": batch["id"]}
-        conditions = ["plan.batch_id = %(batch_id)s"]
+        params = {
+            "user_id": user_id, "batch_id": batch["id"], "week_start": query.week_start,
+            "queried_at": context["queried_at"],
+        }
+        conditions = ["plan.week_start = %(week_start)s"]
+        if batch.pop("ranking_policy").get("source") != "AUTO":
+            conditions.append("plan.batch_id = %(batch_id)s")
         for field, value in (
             ("region_id", query.region_id),
             ("channel", query.channel),
@@ -81,9 +102,11 @@ def list_plans(connection: Connection, user_id: UUID, query: PlanListQuery) -> P
             params.update(limit=query.page_size, offset=offset)
             items = connection.execute(
                 _PLAN_ROWS + """
-                SELECT plan.plan_id, plan.version, plan.client_id, plan.client_number, plan.client_name,
+                SELECT plan.plan_id, plan.version, plan.batch_id, plan.batch_as_of_at,
+                       plan.client_id, plan.client_number, plan.client_name,
                        plan.region_id, plan.region_name, plan.recommended_channel, plan.channel,
-                       plan.rank, snapshot.score, plan.recommendation_reason,
+                       CASE WHEN plan.batch_id = %(batch_id)s THEN plan.rank END AS rank,
+                       snapshot.score, plan.recommendation_reason,
                        plan.review_status, plan.execution_status, plan.scheduled_at,
                        plan.defer_reason, plan.channel_change_reason,
                        (
@@ -94,7 +117,7 @@ def list_plans(connection: Connection, user_id: UUID, query: PlanListQuery) -> P
                 LEFT JOIN risk_snapshots snapshot ON snapshot.id = plan.risk_snapshot_id
                                                  AND snapshot.client_id = plan.client_id
                 """ + where + """
-                ORDER BY plan.rank ASC NULLS LAST, plan.client_id ASC
+                ORDER BY rank ASC NULLS LAST, plan.client_id ASC
                 LIMIT %(limit)s OFFSET %(offset)s
                 """,
                 params,
@@ -119,7 +142,10 @@ def list_today_visits(connection: Connection, user_id: UUID) -> TodayVisitListDa
           AND scheduled_at >= %(starts_at)s AND scheduled_at < %(ends_at)s
         ORDER BY scheduled_at ASC, plan_id ASC
         """,
-        {"user_id": user_id, "starts_at": starts_at, "ends_at": starts_at + timedelta(days=1)},
+        {
+            "user_id": user_id, "queried_at": queried_at,
+            "starts_at": starts_at, "ends_at": starts_at + timedelta(days=1),
+        },
     ).fetchall()
     items = []
     for order, row in enumerate(rows, start=1):

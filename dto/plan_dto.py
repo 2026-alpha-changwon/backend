@@ -55,8 +55,10 @@ class PlanUpdatedData(BaseModel):
 
 
 class PlanListItem(PlanUpdatedData, PlanClientInfo):
+    batch_id: UUID = Field(description="계획의 추천을 기록한 원래 배치 ID")
+    batch_as_of_at: AwareDatetime = Field(description="원래 배치의 추천 기준시각")
     recommended_channel: PlanChannel
-    rank: int | None = Field(ge=1, description="저장된 추천 순위")
+    rank: int | None = Field(ge=1, description="현재 조회 배치의 저장된 추천 순위")
     score: float | None = Field(description="계획에 연결된 위험점수 스냅샷의 점수")
     recommendation_reason: str
     last_success_at: AwareDatetime | None
@@ -111,6 +113,30 @@ class PlanUpdateRequest(BaseModel):
             raise ValueError("scheduled_at이 처리 가능한 일시 범위를 벗어났습니다.") from error
 
 
+class PlanGenerationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    week_start: date = Field(description="한국 날짜 기준 선택 주간의 월요일")
+    request_key: PlanRequestKey = Field(description="같은 생성 요청을 재시도할 때 유지하는 키")
+
+    @field_validator("week_start", mode="before")
+    @classmethod
+    def validate_week_start(cls, value: object) -> object:
+        if type(value) is date or (isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value)):
+            return value
+        raise ValueError("week_start는 YYYY-MM-DD 형식의 날짜여야 합니다.")
+
+
+class PlanGenerationData(BaseModel):
+    week_start: date
+    batch: PlanBatchInfo | None
+    created_count: int = Field(ge=0)
+    refreshed_count: int = Field(ge=0)
+    preserved_count: int = Field(ge=0)
+    skipped_ambiguous_count: int = Field(ge=0)
+
+
 PlanListResponse = SuccessResponse[PlanListData]
 TodayVisitListResponse = SuccessResponse[TodayVisitListData]
 PlanUpdatedResponse = SuccessResponse[PlanUpdatedData]
+PlanGenerationResponse = SuccessResponse[PlanGenerationData]

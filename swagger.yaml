@@ -2,8 +2,8 @@ openapi: 3.1.0
 info:
   title: 먼저가요 창원 API
   version: 0.2.0
-  description: R03 대상자 조회, R05 방문 및 전화 계획, R07 현장 기록 API를 설명합니다. 공통 JSON 응답은 data와 error를 포함합니다. 성공 시 error는 null이고 실패 시 data는 null입니다.
-    204는 본문 없이 반환합니다. 개인 자료는 가상이며 R03의 data_mode는 DEMO입니다. DEV_USER_ID를 설정한 개발 서버에서는 쿠키 없이 해당 담당자의 배정 범위로 R03, R05, R07을 조회합니다. CONTACT_WRITE_DEV_USER_ID를 설정하면 쿠키 없이 R05와 R07을 저장합니다.
+  description: R03 대상자 조회, R05 주간 추천과 일정, R06 위험점수, R07 현장 기록 API를 설명합니다. 공통 JSON 응답은 data와 error를 포함합니다. 성공 시 error는 null이고 실패 시 data는 null입니다.
+    204는 본문 없이 반환합니다. 개인 자료는 가상이며 R03의 data_mode는 DEMO입니다. DEV_USER_ID를 설정한 개발 서버에서는 쿠키 없이 해당 담당자의 배정 범위로 R03, R05, R06, R07을 조회합니다. CONTACT_WRITE_DEV_USER_ID를 설정하면 쿠키 없이 업무 데이터를 저장합니다.
     DEV_USER_ID가 비어 있으면 세션 쿠키의 해시·만료·폐기·계정 활성 상태를 검사합니다.
     인증 API 세 개는 후속 구현용 초안입니다. 세션 쿠키 이름 session과 개발 단계 동시 로그인 허용을 기준으로 합니다.
 servers:
@@ -18,6 +18,8 @@ tags:
   description: R07 현장 기록 양식 조회와 방문·전화 기록 저장
 - name: Plans
   description: R05 주간 큐, 계획 검토 및 오늘 방문 조회
+- name: Risk
+  description: R06 위험점수 조회와 다시 계산
 security:
 - CookieAuth: []
 paths:
@@ -1058,6 +1060,152 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /plans/generate:
+    post:
+      tags:
+      - Plans
+      summary: 주간 추천 계획 생성
+      description: 현재 또는 미래 주간의 배정 대상자에게 추천을 생성하거나 갱신합니다.
+      operationId: generateWeeklyPlans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanGenerationRequest'
+            example:
+              week_start: '2026-11-30'
+              request_key: a2bd3996-acee-4d4f-98c0-df9f77c59e74
+        required: true
+      responses:
+        '200':
+          description: Response 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse_PlanGenerationData_'
+        '401':
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 입력 내용을 확인해주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DB 연결 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 같은 요청 키에 다른 주간을 사용할 수 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+  /clients/{client_id}/risk:
+    get:
+      tags:
+      - Risk
+      summary: 대상자 위험점수 상세 조회
+      operationId: getClientRisk
+      security: []
+      parameters:
+      - name: client_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Client Id
+      responses:
+        '200':
+          description: Response 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse_RiskDetailData_'
+        '401':
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 대상자가 없거나 권한이 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 입력 내용을 확인해 주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DB 연결 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /clients/{client_id}/risk/recalculate:
+    post:
+      tags:
+      - Risk
+      summary: 대상자 위험점수 다시 계산
+      operationId: recalculateClientRisk
+      security: []
+      parameters:
+      - name: client_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Client Id
+      responses:
+        '200':
+          description: Response 200 OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse_RiskDetailData_'
+        '401':
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 대상자가 없거나 권한이 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 입력 내용을 확인해 주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DB 연결 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: 게시된 위험점수 모델이 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     CookieAuth:
@@ -1066,6 +1214,283 @@ components:
       name: session
       description: 로그인 성공 시 발급하는 세션 쿠키
   schemas:
+    JsonValue: {}
+    PlanGenerationData:
+      properties:
+        week_start:
+          type: string
+          format: date
+          title: Week Start
+        batch:
+          anyOf:
+          - $ref: '#/components/schemas/PlanBatchInfo'
+          - type: 'null'
+        created_count:
+          type: integer
+          minimum: 0.0
+          title: Created Count
+        refreshed_count:
+          type: integer
+          minimum: 0.0
+          title: Refreshed Count
+        preserved_count:
+          type: integer
+          minimum: 0.0
+          title: Preserved Count
+        skipped_ambiguous_count:
+          type: integer
+          minimum: 0.0
+          title: Skipped Ambiguous Count
+      type: object
+      required:
+      - week_start
+      - batch
+      - created_count
+      - refreshed_count
+      - preserved_count
+      - skipped_ambiguous_count
+      title: PlanGenerationData
+    PlanGenerationRequest:
+      properties:
+        week_start:
+          type: string
+          format: date
+          title: Week Start
+          description: 한국 날짜 기준 선택 주간의 월요일
+        request_key:
+          type: string
+          maxLength: 128
+          minLength: 1
+          pattern: ^[^\x00]*$
+          title: Request Key
+          description: 같은 생성 요청을 재시도할 때 유지하는 키
+      additionalProperties: false
+      type: object
+      required:
+      - week_start
+      - request_key
+      title: PlanGenerationRequest
+    RiskDetailData:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+        input_version:
+          type: integer
+          minimum: 1.0
+          title: Input Version
+        calculation_status:
+          type: string
+          enum:
+          - PENDING
+          - RUNNING
+          - COMPLETE
+          - INCOMPLETE
+          - FAILED
+          title: Calculation Status
+        calculation_error_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Calculation Error Code
+        current_model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Current Model Version
+        snapshot:
+          anyOf:
+          - $ref: '#/components/schemas/RiskSnapshotData'
+          - type: 'null'
+      type: object
+      required:
+      - client_id
+      - input_version
+      - calculation_status
+      - calculation_error_code
+      - current_model_version
+      - snapshot
+      title: RiskDetailData
+    RiskFactorData:
+      properties:
+        factor_code:
+          type: string
+          enum:
+          - INCOME
+          - AGE_HOUSEHOLD
+          - HEALTH_FALL
+          - ENVIRONMENT
+          - WEATHER
+          - CONTACT_GAP
+          title: Factor Code
+        input_status:
+          type: string
+          enum:
+          - KNOWN
+          - MISSING
+          - UNCONFIRMED
+          - UNAVAILABLE
+          title: Input Status
+        raw_input:
+          additionalProperties:
+            $ref: '#/components/schemas/JsonValue'
+          type: object
+          title: Raw Input
+        normalized_value:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Normalized Value
+        weight:
+          type: number
+          title: Weight
+        contribution:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Contribution
+        evidence_text:
+          type: string
+          title: Evidence Text
+        source_label:
+          type: string
+          title: Source Label
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+        reference_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Reference At
+        missing_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Missing Reason
+      type: object
+      required:
+      - factor_code
+      - input_status
+      - raw_input
+      - normalized_value
+      - weight
+      - contribution
+      - evidence_text
+      - source_label
+      - source_url
+      - reference_at
+      - missing_reason
+      title: RiskFactorData
+    RiskSnapshotData:
+      properties:
+        snapshot_id:
+          type: string
+          format: uuid
+          title: Snapshot Id
+        run_id:
+          type: string
+          format: uuid
+          title: Run Id
+        risk_model_id:
+          type: string
+          format: uuid
+          title: Risk Model Id
+        model_version:
+          type: string
+          title: Model Version
+        input_version:
+          type: integer
+          minimum: 1.0
+          title: Input Version
+        as_of_at:
+          type: string
+          format: date-time
+          title: As Of At
+        calculated_at:
+          type: string
+          format: date-time
+          title: Calculated At
+        completeness:
+          type: string
+          enum:
+          - COMPLETE
+          - INCOMPLETE
+          title: Completeness
+        score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Score
+        grade:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Grade
+        stale:
+          type: boolean
+          title: Stale
+        factors:
+          items:
+            $ref: '#/components/schemas/RiskFactorData'
+          type: array
+          title: Factors
+        missing_factors:
+          items:
+            type: string
+            enum:
+            - INCOME
+            - AGE_HOUSEHOLD
+            - HEALTH_FALL
+            - ENVIRONMENT
+            - WEATHER
+            - CONTACT_GAP
+          type: array
+          title: Missing Factors
+      type: object
+      required:
+      - snapshot_id
+      - run_id
+      - risk_model_id
+      - model_version
+      - input_version
+      - as_of_at
+      - calculated_at
+      - completeness
+      - score
+      - grade
+      - stale
+      - factors
+      - missing_factors
+      title: RiskSnapshotData
+    SuccessResponse_PlanGenerationData_:
+      properties:
+        data:
+          $ref: '#/components/schemas/PlanGenerationData'
+        error:
+          type: 'null'
+          title: Error
+      type: object
+      required:
+      - data
+      - error
+      title: SuccessResponse[PlanGenerationData]
+    SuccessResponse_RiskDetailData_:
+      properties:
+        data:
+          $ref: '#/components/schemas/RiskDetailData'
+        error:
+          type: 'null'
+          title: Error
+      type: object
+      required:
+      - data
+      - error
+      title: SuccessResponse[RiskDetailData]
     ContactPlanData:
       properties:
         plan_id:
@@ -1221,6 +1646,16 @@ components:
           - type: string
           - type: 'null'
           title: Channel Change Reason
+        batch_id:
+          type: string
+          format: uuid
+          title: Batch Id
+          description: 계획의 추천을 기록한 원래 배치 ID
+        batch_as_of_at:
+          type: string
+          format: date-time
+          title: Batch As Of At
+          description: 원래 배치의 추천 기준시각
         recommended_channel:
           type: string
           enum:
@@ -1234,7 +1669,7 @@ components:
             minimum: 1.0
           - type: 'null'
           title: Rank
-          description: 저장된 추천 순위
+          description: 현재 조회 배치의 저장된 추천 순위
         score:
           anyOf:
           - type: number
@@ -1265,6 +1700,8 @@ components:
       - scheduled_at
       - defer_reason
       - channel_change_reason
+      - batch_id
+      - batch_as_of_at
       - recommended_channel
       - rank
       - score

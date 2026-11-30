@@ -1,15 +1,17 @@
 """R07 현장 기록 요청을 서비스에 연결합니다."""
 
+import logging
+from contextlib import contextmanager
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from psycopg import Connection
 
 from config.database import get_connection, get_write_connection
 from dto.common_dto import ErrorResponse
 from dto.contact_dto import ContactCreatedResponse, ContactCreateRequest, ContactFormResponse
-from service import contact_service, contact_write_service
+from service import contact_service, contact_write_service, risk_calculation_service
 from util.authentication import get_current_user_id, get_current_writer_id
 from util.response import success_response
 
@@ -55,6 +57,17 @@ def create_contact(
     payload: ContactCreateRequest,
     user_id: CurrentWriter,
     connection: WriteDatabase,
+    background_tasks: BackgroundTasks,
 ):
     saved = contact_write_service.create_contact(connection, user_id, client_id, payload)
+    background_tasks.add_task(_refresh_saved_contact_risk, user_id, client_id)
     return success_response(saved, status_code=status.HTTP_201_CREATED)
+
+
+def _refresh_saved_contact_risk(user_id: UUID, client_id: UUID) -> None:
+    try:
+        # 요청의 쓰기 연결은 응답과 후속 계산 전에 커밋됩니다.
+        with contextmanager(get_write_connection)() as connection:
+            risk_calculation_service.recalculate_risk(connection, user_id, client_id, skip_if_unpublished=True)
+    except Exception as error:
+        logging.getLogger(__name__).warning("현장 기록 저장 후 점수를 갱신하지 못했습니다. %s", type(error).__name__)

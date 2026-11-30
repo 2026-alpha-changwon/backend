@@ -8,8 +8,16 @@ from psycopg import Connection
 
 from config.database import get_connection, get_write_connection
 from dto.common_dto import ErrorResponse
-from dto.plan_dto import PlanListQuery, PlanListResponse, PlanUpdatedResponse, PlanUpdateRequest, TodayVisitListResponse
-from service import plan_query_service, plan_update_service
+from dto.plan_dto import (
+    PlanGenerationRequest,
+    PlanGenerationResponse,
+    PlanListQuery,
+    PlanListResponse,
+    PlanUpdatedResponse,
+    PlanUpdateRequest,
+    TodayVisitListResponse,
+)
+from service import plan_generation_service, plan_query_service, plan_update_service
 from util.authentication import get_current_user_id, get_current_writer_id
 from util.response import success_response
 
@@ -49,6 +57,19 @@ def list_plans(user_id: CurrentUser, connection: Database, query: Annotated[Plan
 )
 def list_today_visits(user_id: CurrentUser, connection: Database):
     return success_response(plan_query_service.list_today_visits(connection, user_id))
+
+
+@router.post(
+    "/generate",
+    response_model=PlanGenerationResponse,
+    operation_id="generateWeeklyPlans",
+    summary="주간 추천 계획 생성",
+    description="현재 또는 미래 주간의 배정 대상자에게 추천을 생성하거나 갱신합니다.",
+    responses={409: {"model": ErrorResponse, "description": "같은 요청 키에 다른 주간을 사용할 수 없습니다."}},
+)
+def generate_weekly_plans(payload: PlanGenerationRequest, user_id: CurrentWriter, connection: WriteDatabase):
+    result = plan_generation_service.generate_weekly_plans(connection, user_id, payload.week_start, payload.request_key)
+    return success_response(result)
 
 
 @router.post(

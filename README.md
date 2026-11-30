@@ -4,28 +4,26 @@
 
 사회복지사, 생활지원사, 방문건강간호사 등 실무자가 담당 대상자의 우선순위를 확인하고 방문과 전화 계획, 현장 기록, 혜택 신청지원, 기관 연계, 주간 보고를 하나의 흐름으로 처리합니다. 어르신이 직접 앱을 설치하거나 조작하는 것을 전제로 하지 않습니다.
 
-현재 R03 대상자 목록·상세·통합 이력과 공통 응답·인증 연결을 구현했습니다. 라즈베리파이에서 API와 PostgreSQL을 각 레포의 Docker Compose로 실행합니다.
+라즈베리파이에 R03 대상자 조회, R05 주간 큐와 일정 관리, R07 현장 기록이 배포되어 있습니다. 이번 변경에서는 R06 위험점수 계산과 조회, R05 주간 추천 자동 생성, R07 저장 후 위험점수 갱신을 구현했으며 공용 배포를 앞두고 있습니다.
 
 ## 현재 구현 상태
 
 | 항목 | 현재 상태 |
 | --- | --- |
-| config, dto, handler, service, util | R03 조회·권한·세션 확인·공통 오류 처리 구현 |
-| tests | R03 입력·권한·조회 테스트 작성 |
-| main.py | FastAPI·handler·CORS·공통 오류 처리 연결 |
-| Dockerfile, compose.yaml | API 이미지 빌드와 별도 API 컨테이너 실행 구성 |
-| .gitignore, .dockerignore | 환경변수·캐시·개발 파일 제외 규칙 작성 |
-| .env.example | DB 접속 정보·Origin·세션·외부 API 키 설정 예시 |
-| requirements.txt | FastAPI·Uvicorn·Pydantic·환경 설정·PostgreSQL 드라이버 |
-| [Swagger 문서](swagger.yaml) | R03 조회 API와 후속 인증 API 초안 |
+| R03 대상자 조회 | 목록, 상세, 통합 이력 |
+| R05 방문 및 전화 계획 | 주간 큐, 오늘 방문 순서, 계획 확정과 보류 및 변경, 주간 추천 생성 |
+| R06 위험점수 | 여섯 항목 계산, 근거와 출처 조회, 대상자별 다시 계산 |
+| R07 현장 기록 | 체크리스트 조회, 방문 및 전화 기록 저장, 계획 연결, 저장 후 위험점수 갱신 |
+| 실행 구성 | FastAPI, PostgreSQL, Docker Compose, 공식 자료 캐시 |
+| [Swagger 문서](swagger.yaml) | 구현한 업무 API와 후속 인증 API 초안 |
 
-swagger.yaml은 [Swagger Editor](https://editor.swagger.io/)에서 열어 확인할 수 있습니다. R03의 목록·상세·통합 이력과 로그인·내 정보·로그아웃 초안을 문서화했습니다. 실행 서버의 /docs에는 실제 등록된 R03 API가 표시됩니다. 로그인·세션 발급은 후속 개발 대상입니다.
+`swagger.yaml`은 Swagger Editor에서 확인할 수 있습니다. 실행 서버의 `/docs`에는 실제 배포한 버전의 API가 표시됩니다. 로그인, 내 정보, 로그아웃은 후속 개발 대상입니다. [Swagger Editor](https://editor.swagger.io/)
 
-로그인 구현 전에는 `.env`의 `DEV_USER_ID=bedfe465-7ea8-5356-a760-785d68f2252a`로 공통 개발 담당자를 사용합니다. 이 설정에서 R03 API는 쿠키 없이 호출할 수 있으며, 해당 담당자의 기관·지역·현재 배정 범위에 따라 조회합니다. `DEV_USER_ID`를 비우면 세션 인증을 사용합니다.
+로그인 구현 전에는 `.env`의 `DEV_USER_ID`와 `CONTACT_WRITE_DEV_USER_ID`에 같은 공통 개발 담당자 ID를 설정합니다. 조회와 저장은 쿠키 없이 담당자의 기관, 지역, 현재 배정 범위에서 이루어집니다.
 
 ## 문서와 개발 기준
 
-기능·데이터·API 요구사항은 아래 Markdown 문서로 확인합니다. 대응하는 DOCX 원본과 PDF 기획서는 로컬의 docs/original/에 보관하며 Git에서 제외합니다. Markdown은 원본의 본문·식별자·링크를 보존한 읽기용 사본입니다.
+아래 Markdown에서 개발 요구사항과 현재 API 계약을 확인합니다. DOCX 원본과 PDF 기획서는 로컬의 `docs/original/`에 보관하며 Git에서 제외합니다.
 
 | 문서 | 다루는 내용 |
 | --- | --- |
@@ -75,7 +73,7 @@ MVP는 가상 배정 명단을 사용합니다. 회원가입과 비밀번호 찾
 | 계절 특보 | 0.10 |
 | 확인 경과 | 0.10 |
 
-점수는 위기 발생 확률이나 자동 선정 결과가 아닙니다. 각 항목의 입력값, 기여도, 근거, 출처, 기준일과 산식 버전을 함께 제공합니다. 정규화 방법, 등급 경계와 권장 확인 주기는 분석 담당자와 확정합니다.
+각 항목의 입력값, 기여도, 근거, 출처, 기준일과 산식 버전을 함께 제공합니다. 개발용 모델 `RISK-2026-02`는 2026년 11월 30일 승인된 환산표를 사용합니다. 등급 기준은 40점 미만 낮음, 40점 이상 70점 미만 보통, 70점 이상 높음입니다. 주간 추천은 담당자가 현장 기록에 입력한 다음 확인일을 기준으로 분류하며 점수가 같으면 대상자 ID 오름차순을 사용합니다.
 
 누락된 값을 위험 없음이나 0점으로 바꾸지 않습니다. 여섯 항목이 완성되지 않은 점수는 `null`로 두고 별도 확인 필요 대상으로 구분합니다.
 
@@ -104,7 +102,7 @@ MVP는 가상 배정 명단을 사용합니다. 회원가입과 비밀번호 찾
 
 ## 백엔드 작업 범위
 
-백엔드는 FastAPI로 개발하며 프론트엔드는 별도 담당자가 구현합니다. API 요청서는 기능과 업무 규칙을 정의한 문서이므로 URL, HTTP 메서드, 요청과 응답 스키마, 오류 형식은 상세 설계가 필요합니다. 기능 명세의 `/clients` 같은 경로는 화면 경로이며 확정된 API 주소로 간주하지 않습니다.
+백엔드는 FastAPI로 개발하며 프론트엔드는 별도 담당자가 구현합니다. 구현한 API의 메서드, 경로, 요청과 응답 형식 및 오류는 API 요청서와 `swagger.yaml`에서 확인합니다.
 
 | 요청 ID | 기능 |
 | --- | --- |
@@ -120,19 +118,18 @@ MVP는 가상 배정 명단을 사용합니다. 회원가입과 비밀번호 찾
 | R10 | 지역 현황 및 자원 정보 |
 | R11 | 주간 보고 및 성과 집계 |
 
-backend와 db는 독립된 GitHub 레포로 개발합니다. backend는 API 코드·DB 접속·조회/저장을 담당하고, db는 PostgreSQL 실행·테이블 생성/변경·초기 데이터를 관리합니다. 데이터 형식은 dto에 정의하고, API별 업무 로직과 SQL 조회·저장은 service에서 함께 처리합니다. 실제 DB 상태·스키마·초기 데이터·DB 컨테이너 설정은 DB 담당 채팅에서 확인합니다.
+backend와 db는 독립된 GitHub 레포로 개발합니다. backend는 API 코드, DB 접속, 조회/저장을 담당하고, db는 PostgreSQL 실행, 테이블 생성/변경, 초기 데이터를 관리합니다. 데이터 형식은 dto에 정의하고, API별 업무 로직과 SQL 조회, 저장은 service에서 함께 처리합니다. 실제 DB 상태, 스키마, 초기 데이터, DB 컨테이너 설정은 DB 담당 채팅에서 확인합니다.
 
-배포 환경은 Raspberry Pi 5 8GB와 NVMe SSD의 Ubuntu Server 64비트 ARM64입니다. Mac에서 코드를 개발·검증하고 GitHub 원격에 반영한 뒤, 라즈베리파이에서 해당 코드를 받아 각 레포의 Docker Compose로 빌드·실행합니다. backend는 DATABASE_URL로 DB에 접속합니다. 팀은 라즈베리파이의 `changwon_dev`와 기존 [Funnel API 주소](https://haeyoenupi.tail2927aa.ts.net)를 공유합니다.
+배포 환경은 Raspberry Pi 5 8GB와 NVMe SSD의 Ubuntu Server 64비트 ARM64입니다. Mac에서 코드를 개발, 검증하고 GitHub 원격에 반영한 뒤, 라즈베리파이에서 해당 코드를 받아 각 레포의 Docker Compose로 빌드, 실행합니다. backend는 DATABASE_URL로 DB에 접속합니다. 팀은 라즈베리파이의 `changwon_dev`와 기존 [Funnel API 주소](https://haeyoenupi.tail2927aa.ts.net)를 공유합니다.
 
 ## 상세 설계에서 확정할 사항
 
-- 점수 정규화, 등급 경계, 권장 확인 주기와 동률 순서
 - 혜택 확인 필요 여부가 추천 큐의 순서에 영향을 주는지와 반영 규칙
 - 미확인 인원의 정의와 배정 변경의 집계 반영 시점
 - 상위 20% 인원 반올림, 동률, 결측과 배정 변경 처리
 - 체크리스트 최종 문항과 입력 기준
 - 혜택 규칙의 공식 근거 및 검토일, 데이터 미확보 시 사용할 대체안
-- API 계약, 인증 방식, 중복 저장 방지와 동시 수정 처리 방식
+- 정식 로그인과 계정 관리 정책
 
 PDF에 등장하는 ARS 자동 전화, 담당자 가용 시간에 따른 방문 주기 자동 재배분, 위기 예측모델은 현재 세 DOCX의 구현 요구사항으로 확정되어 있지 않습니다. AI 요약과 최적 방문 경로는 명세에 따라 P2로 둡니다.
 
@@ -149,15 +146,15 @@ cd backend
 cp .env.example .env
 ```
 
-.env에서 DATABASE_URL의 계정·비밀번호를 설정합니다. 주소는 postgres:5432를 사용하며 사용자명·비밀번호의 특수문자는 URL 인코딩합니다. API_PORT는 라즈베리파이의 공개 포트이며 컨테이너 내부 포트는 8000입니다. CORS_ORIGINS에는 허용할 프론트 주소를 쉼표로 구분해 적습니다.
+.env에서 DATABASE_URL의 계정, 비밀번호를 설정합니다. 주소는 postgres:5432를 사용하며 사용자명, 비밀번호의 특수문자는 URL 인코딩합니다. API_PORT는 라즈베리파이의 공개 포트이며 컨테이너 내부 포트는 8000입니다. CORS_ORIGINS에는 허용할 프론트 주소를 쉼표로 구분해 적습니다.
 
 backend 폴더에서 설정을 검사하고 이미지를 빌드해 실행합니다.
 
 ```sh
-sudo docker compose config --quiet
-sudo docker compose up -d --build
-sudo docker compose ps
-sudo docker compose logs --tail=80 api
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=80 api
 ```
 
 코드를 갱신할 때는 원격 변경을 fetch하고 변경 내용을 확인한 뒤 main 브랜치를 갱신하고 컨테이너를 다시 빌드합니다.
@@ -167,7 +164,7 @@ git fetch origin
 git log --oneline HEAD..origin/main
 git diff --stat HEAD origin/main
 git pull --ff-only origin main
-sudo docker compose up -d --build
+docker compose up -d --build
 ```
 
 라즈베리파이의 API는 8000번 포트에서 실행합니다. Compose healthcheck는 /openapi.json의 HTTP 응답을 확인합니다. 로그인 기능을 개발하기 전까지 Pi의 `.env`에 아래 두 값을 같은 개발 담당자로 설정해 조회, 계획 변경, 현장 기록 저장을 테스트합니다. 환경변수를 변경하면 API 컨테이너를 재생성합니다. [공유 Swagger](https://haeyoenupi.tail2927aa.ts.net/docs)
@@ -177,14 +174,16 @@ DEV_USER_ID=bedfe465-7ea8-5356-a760-785d68f2252a
 CONTACT_WRITE_DEV_USER_ID=bedfe465-7ea8-5356-a760-785d68f2252a
 ```
 
-Docker Compose 설정은 정적 검사했으며 실제 이미지 빌드·ARM64 컨테이너 실행·라즈베리 DB 연결 검증은 배포 단계에서 확인합니다.
+현재 배포 버전은 라즈베리파이에서 ARM64 API 컨테이너로 실행하며 기존 `changwon_dev`에 연결합니다.
 
 ## 코드 검증
 
-Python 3.11 이상의 로컬 검증 환경에서 requirements.txt의 패키지를 준비하고 다음 명령을 실행합니다. DB 통합 테스트에는 DB 담당이 준비한 공통 개발 seed의 TEST_DATABASE_URL을 지정합니다. 테스트는 담당자 신원을 주입하고 DB를 읽기 전용으로 조회합니다. TEST_DATABASE_URL이 없으면 DB 통합 테스트를 건너뜁니다.
+Python 3.11 이상의 로컬 환경에서 `requirements.txt`의 패키지를 준비하고 다음 명령을 실행합니다. DB가 필요한 테스트는 각 실행 옵션을 지정할 때 실행합니다.
 
 ```sh
 .venv/bin/python -m unittest discover -s tests -v
 ```
+
+R03 읽기 전용 테스트는 `TEST_DATABASE_URL`에 초기 개발 데이터를 갖춘 환경을 기대합니다. 현재 공용 DB로 배포본과 후보를 비교했을 때 각각 10건이 통과했고, 초기 연락 일시와 이력 건수를 고정한 4건은 이후 추가된 가상 연락 기록 때문에 양쪽에서 같은 결과로 실패했습니다. R05 일정과 추천 생성, R06 계산 및 R07 저장 후 계산은 기존 `changwon_dev`에서 롤백 방식으로 별도 검증했습니다.
 
 팀은 위 공유 API에서 로그인 없이 주간 계획을 조회하고 일정을 확정하거나 변경한 뒤, 그 계획에 현장 연락 기록을 연결할 수 있습니다. POST 요청에는 `Content-Type: application/json`을 사용합니다. [API 요청서](docs/03_백엔드_API_요청서.md)

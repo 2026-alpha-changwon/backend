@@ -59,6 +59,7 @@ class PlanDatabaseTests(unittest.TestCase):
                 })
                 with (
                     patch("util.authentication.get_settings", return_value=auth_settings),
+                    patch("handler.contact_handler.get_write_connection", self.reuse_connection),
                     patch.dict(app.dependency_overrides, {
                         get_connection: self.reuse_connection,
                         get_write_connection: self.reuse_connection,

@@ -59,6 +59,7 @@ class ContactDatabaseTests(unittest.TestCase):
             "contact_write_dev_user_id": None,
         })
         self.enterContext(patch("config.database.get_settings", return_value=settings))
+        self.enterContext(patch("handler.contact_handler._refresh_saved_contact_risk"))
         self.auth_settings = self.enterContext(patch("util.authentication.get_settings", return_value=settings))
         self.cookie = f"{settings.session_cookie_name}={self.session_token}"
         with self.connect() as conn:

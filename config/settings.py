@@ -14,6 +14,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 class Settings(BaseModel):
     database_url: str = ""
     test_database_url: str = ""
+    cache_dir: Path | None = None
     api_port: int = Field(default=8000, ge=1, le=65535)
     cors_origins: list[str] = Field(default_factory=list)
     session_cookie_name: str = Field(default="session", min_length=1)
@@ -27,6 +28,7 @@ def get_settings() -> Settings:
     return Settings(
         database_url=values.get("DATABASE_URL") or "",
         test_database_url=values.get("TEST_DATABASE_URL") or "",
+        cache_dir=values.get("CACHE_DIR") or None,
         api_port=values.get("API_PORT") or 8000,
         cors_origins=[
             origin.strip()

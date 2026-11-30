@@ -15,6 +15,7 @@ from dto.client_dto import (
     ClientListItem,
     ClientListQuery,
 )
+from service.risk_inputs import can_reuse_result, external_sources
 from util.errors import ApiError
 
 
@@ -53,36 +54,9 @@ WITH visible_clients AS (
 )
 """
 
-_CLIENT_QUERY = VISIBLE_CLIENTS_CTE + """
-, client_rows AS (
-    SELECT c.*,
-           CASE WHEN c.birth_date <= (transaction_timestamp() AT TIME ZONE 'Asia/Seoul')::date
-                THEN extract(year FROM age(
-                    (transaction_timestamp() AT TIME ZONE 'Asia/Seoul')::date, c.birth_date
-                ))::integer END AS age,
-           to_jsonb(profile) AS profile,
-           to_jsonb(snapshot) AS risk_snapshot,
-           snapshot_model.version_code AS risk_model_version,
-           CASE WHEN snapshot.id IS NULL THEN false ELSE
-               snapshot.input_version <> c.input_version
-               OR snapshot.run_id IS DISTINCT FROM c.calculation_run_id
-               OR snapshot.risk_model_id IS DISTINCT FROM current_model.id
-           END AS risk_stale,
-           coalesce(factors.summary, '[]'::jsonb) AS risk_summary,
-           coalesce(workers.items, '[]'::jsonb) AS workers,
-           contacts.last_attempt_at, contacts.last_success_at,
-           latest_contact.next_check_date, latest_contact.occurred_at AS next_date_checked_at,
-           EXISTS (
-               SELECT 1 FROM client_benefits benefit
-               WHERE benefit.client_id = c.id AND benefit.support_status = 'NEEDS_REVIEW'
-           ) AS needs_benefit_review
-    FROM visible_clients c
+RISK_SNAPSHOT_JOINS = """
     LEFT JOIN LATERAL (
-        SELECT p.* FROM client_profiles p WHERE p.client_id = c.id
-        ORDER BY p.revision DESC, p.id DESC LIMIT 1
-    ) profile ON true
-    LEFT JOIN LATERAL (
-        SELECT model.id FROM risk_models model
+        SELECT model.id, model.version_code, model.normalization_rules FROM risk_models model
         WHERE model.status = 'PUBLISHED' AND model.published_at <= transaction_timestamp()
         ORDER BY model.published_at DESC, model.id DESC LIMIT 1
     ) current_model ON true
@@ -97,6 +71,43 @@ _CLIENT_QUERY = VISIBLE_CLIENTS_CTE + """
         LIMIT 1
     ) snapshot ON true
     LEFT JOIN risk_models snapshot_model ON snapshot_model.id = snapshot.risk_model_id
+"""
+
+RISK_STALE_EXPRESSION = """
+    CASE WHEN snapshot.id IS NULL THEN false ELSE
+        snapshot.input_version <> c.input_version
+        OR snapshot.run_id IS DISTINCT FROM c.calculation_run_id
+        OR snapshot.risk_model_id IS DISTINCT FROM current_model.id
+    END
+"""
+
+_CLIENT_QUERY = VISIBLE_CLIENTS_CTE + f"""
+, client_rows AS (
+    SELECT c.*,
+           CASE WHEN c.birth_date <= (transaction_timestamp() AT TIME ZONE 'Asia/Seoul')::date
+                THEN extract(year FROM age(
+                    (transaction_timestamp() AT TIME ZONE 'Asia/Seoul')::date, c.birth_date
+                ))::integer END AS age,
+           to_jsonb(profile) AS profile,
+           to_jsonb(snapshot) AS risk_snapshot,
+           snapshot_model.version_code AS risk_model_version,
+           {RISK_STALE_EXPRESSION} AS risk_stale,
+           current_model.normalization_rules,
+           statement_timestamp() AS risk_observed_at,
+           coalesce(factors.summary, '[]'::jsonb) AS risk_summary,
+           coalesce(workers.items, '[]'::jsonb) AS workers,
+           contacts.last_attempt_at, contacts.last_success_at,
+           latest_contact.next_check_date, latest_contact.occurred_at AS next_date_checked_at,
+           EXISTS (
+               SELECT 1 FROM client_benefits benefit
+               WHERE benefit.client_id = c.id AND benefit.support_status = 'NEEDS_REVIEW'
+           ) AS needs_benefit_review
+    FROM visible_clients c
+    LEFT JOIN LATERAL (
+        SELECT p.* FROM client_profiles p WHERE p.client_id = c.id
+        ORDER BY p.revision DESC, p.id DESC LIMIT 1
+    ) profile ON true
+    {RISK_SNAPSHOT_JOINS}
     LEFT JOIN LATERAL (
         SELECT jsonb_agg(factor.evidence_text ORDER BY model_factor.sort_order, factor.id) AS summary
         FROM risk_factors factor
@@ -278,13 +289,37 @@ def _profile_info(profile: dict | None, field: str) -> dict[str, Any]:
     )
 
 
+def risk_snapshot_is_stale(row: dict[str, Any], snapshot: dict[str, Any] | None) -> bool:
+    if snapshot is None or row["risk_stale"]:
+        return row["risk_stale"]
+    try:
+        previous_at = datetime.fromisoformat(snapshot["as_of_at"])
+    except (KeyError, ValueError, TypeError):
+        return True
+    context = {
+        "as_of_at": row["risk_observed_at"],
+        "previous_as_of_at": previous_at,
+        "previous_external_inputs": snapshot["input_snapshot"].get("external_inputs", []),
+        "last_success_at": row["last_success_at"],
+        "latitude": row["latitude"],
+        "longitude": row["longitude"],
+        "location_source": row.get("location_source"),
+        "location_checked_at": row.get("location_checked_at"),
+        "region_id": row["region_id"],
+        "normalization_rules": row["normalization_rules"],
+    }
+    current_sources = [source.snapshot for source in external_sources(context).values()]
+    return not can_reuse_result(context, current_sources)
+
+
 def _list_item(row: dict[str, Any]) -> ClientListItem:
     snapshot = row["risk_snapshot"]
     score = snapshot["score"] if snapshot else None
     grade = snapshot["grade"] if snapshot else None
     calculated_at = snapshot["calculated_at"] if snapshot else None
     source = f"위험모델 {row['risk_model_version']}" if snapshot else None
-    risk_reason = "이전 계산 결과입니다." if row["risk_stale"] else None
+    risk_stale = risk_snapshot_is_stale(row, snapshot)
+    risk_reason = "이전 계산 결과입니다." if risk_stale else None
     missing_risk_reason = {
         "FAILED": "위험점수 계산에 실패했습니다.",
         "INCOMPLETE": "위험점수 계산에 필요한 자료가 부족합니다.",
@@ -318,7 +353,7 @@ def _list_item(row: dict[str, Any]) -> ClientListItem:
         risk={
             "score": score, "grade": grade, "calculation_status": row["calculation_status"],
             "completeness": snapshot["completeness"] if snapshot else None,
-            "stale": row["risk_stale"], "calculated_at": calculated_at, "summary": row["risk_summary"],
+            "stale": risk_stale, "calculated_at": calculated_at, "summary": row["risk_summary"],
         },
         last_success_at=row["last_success_at"], last_attempt_at=row["last_attempt_at"],
         next_check_date=row["next_check_date"], needs_benefit_review=row["needs_benefit_review"],

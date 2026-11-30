@@ -195,7 +195,7 @@ def lock_visible_plan(
         JOIN plan_batches batch ON batch.id = plan.batch_id
                                AND batch.organization_id = client.organization_id
                                AND batch.week_start = plan.week_start
-                               AND batch.as_of_at <= transaction_timestamp()
+                               AND batch.as_of_at <= statement_timestamp()
         WHERE plan.id = %(plan_id)s AND client.id = %(client_id)s
           AND assignment.worker_id = %(user_id)s
           AND assignment.starts_at <= transaction_timestamp()
