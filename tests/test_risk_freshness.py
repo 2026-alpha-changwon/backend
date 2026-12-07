@@ -79,22 +79,29 @@ class RiskFreshnessTests(unittest.TestCase):
                 self.assert_freshness(ends_at, expires_at, [no_active_alerts.snapshot],
                                       region_id=region_id, stale=True)
 
-                alerts_file.write_text(json.dumps(alerts | {"dataset_version": "sample-2"}), encoding="utf-8")
+                cache_files = {}
                 observed_at = calculated_at + timedelta(minutes=1)
+                self.assert_freshness(calculated_at, observed_at, [active.snapshot], region_id=region_id,
+                                      stale=False, cache_files=cache_files)
+                alerts_file.write_text(json.dumps(alerts | {"dataset_version": "sample-2"}), encoding="utf-8")
+                self.assert_freshness(calculated_at, observed_at, [active.snapshot], region_id=region_id,
+                                      stale=False, cache_files=cache_files)
                 self.assertEqual(self.weather_source(observed_at, region_id).value, active.value)
                 self.assert_freshness(calculated_at, observed_at, [active.snapshot], region_id=region_id, stale=True)
 
-    def assert_freshness(self, previous, observed, previous_sources, *, region_id=None, last_success_at=None, stale):
+    def assert_freshness(
+        self, previous, observed, previous_sources, *, region_id=None, last_success_at=None, stale, cache_files=None,
+    ):
         shared = {"latitude": None, "longitude": None, "region_id": region_id, "normalization_rules": {}}
         context = {
             **shared, "as_of_at": observed, "previous_as_of_at": previous, "last_success_at": last_success_at,
             "previous_external_inputs": previous_sources,
         }
-        current_sources = [source.snapshot for source in external_sources(context).values()]
+        current_sources = [source.snapshot for source in external_sources(context, cache_files=cache_files).values()]
         self.assertEqual(can_reuse_result(context, current_sources), not stale)
         row = {**shared, "risk_stale": False, "risk_observed_at": observed, "last_success_at": last_success_at}
         snapshot = {"as_of_at": previous.isoformat(), "input_snapshot": {"external_inputs": previous_sources}}
-        self.assertEqual(risk_snapshot_is_stale(row, snapshot), stale)
+        self.assertEqual(risk_snapshot_is_stale(row, snapshot, cache_files=cache_files), stale)
 
     @staticmethod
     def weather_source(as_of_at, region_id):

@@ -7,6 +7,7 @@ from uuid import UUID
 
 from psycopg import Connection
 
+from data.risk_sources import RiskCacheFiles
 from dto.client_dto import (
     ClientDetailData,
     ClientHistoryData,
@@ -14,6 +15,7 @@ from dto.client_dto import (
     ClientListData,
     ClientListItem,
     ClientListQuery,
+    CurrentRiskGrade,
 )
 from service.risk_inputs import can_reuse_result, external_sources
 from util.errors import ApiError
@@ -289,7 +291,9 @@ def _profile_info(profile: dict | None, field: str) -> dict[str, Any]:
     )
 
 
-def risk_snapshot_is_stale(row: dict[str, Any], snapshot: dict[str, Any] | None) -> bool:
+def risk_snapshot_is_stale(
+    row: dict[str, Any], snapshot: dict[str, Any] | None, *, cache_files: RiskCacheFiles | None = None,
+) -> bool:
     if snapshot is None or row["risk_stale"]:
         return row["risk_stale"]
     try:
@@ -308,17 +312,30 @@ def risk_snapshot_is_stale(row: dict[str, Any], snapshot: dict[str, Any] | None)
         "region_id": row["region_id"],
         "normalization_rules": row["normalization_rules"],
     }
-    current_sources = [source.snapshot for source in external_sources(context).values()]
+    current_sources = [source.snapshot for source in external_sources(context, cache_files=cache_files).values()]
     return not can_reuse_result(context, current_sources)
 
 
-def _list_item(row: dict[str, Any]) -> ClientListItem:
+def current_risk_grade(row: dict[str, Any], *, cache_files: RiskCacheFiles | None = None) -> CurrentRiskGrade:
+    snapshot = row["risk_snapshot"]
+    if (
+        row["calculation_status"] == "COMPLETE"
+        and snapshot is not None
+        and snapshot["completeness"] == "COMPLETE"
+        and snapshot["grade"] in ("LOW", "MEDIUM", "HIGH")
+        and not risk_snapshot_is_stale(row, snapshot, cache_files=cache_files)
+    ):
+        return snapshot["grade"]
+    return "UNKNOWN"
+
+
+def _list_item(row: dict[str, Any], *, cache_files: RiskCacheFiles | None = None) -> ClientListItem:
     snapshot = row["risk_snapshot"]
     score = snapshot["score"] if snapshot else None
     grade = snapshot["grade"] if snapshot else None
     calculated_at = snapshot["calculated_at"] if snapshot else None
     source = f"위험모델 {row['risk_model_version']}" if snapshot else None
-    risk_stale = risk_snapshot_is_stale(row, snapshot)
+    risk_stale = risk_snapshot_is_stale(row, snapshot, cache_files=cache_files)
     risk_reason = "이전 계산 결과입니다." if risk_stale else None
     missing_risk_reason = {
         "FAILED": "위험점수 계산에 실패했습니다.",
@@ -371,6 +388,19 @@ def _client_row(connection: Connection, user_id: UUID, client_id: UUID) -> dict[
     return row
 
 
+def unchecked_week_condition(client_reference: str) -> str:
+    """R03 목록과 R04 대시보드에 같은 주간 확인 기준을 적용합니다."""
+    return f"""
+        NOT EXISTS (
+            SELECT 1 FROM contact_records contact
+            WHERE contact.client_id = {client_reference} AND contact.result = 'SUCCESS'
+              AND contact.occurred_at >= (%(unchecked_week_start)s::date::timestamp AT TIME ZONE 'Asia/Seoul')
+              AND contact.occurred_at < ((%(unchecked_week_start)s::date + 7)::timestamp AT TIME ZONE 'Asia/Seoul')
+              AND contact.occurred_at <= transaction_timestamp()
+        )
+        """
+
+
 def list_clients(connection: Connection, user_id: UUID, query: ClientListQuery) -> ClientListData:
     queried_at = _query_time(connection, user_id)
     conditions = []
@@ -396,10 +426,10 @@ def list_clients(connection: Connection, user_id: UUID, query: ClientListQuery) 
             "OR extract(epoch FROM (transaction_timestamp() - last_success_at)) / 86400 >= %(unchecked_days)s)"
         )
         params["unchecked_days"] = query.unchecked_days
+    if query.unchecked_week_start is not None:
+        conditions.append(unchecked_week_condition("client_rows.id"))
+        params["unchecked_week_start"] = query.unchecked_week_start
     where = " WHERE " + " AND ".join(conditions) if conditions else ""
-    total = connection.execute(
-        _CLIENT_QUERY + "SELECT count(*) AS total FROM client_rows" + where, params,
-    ).fetchone()["total"]
     sort_column = {
         "priority": "(risk_snapshot ->> 'score')::numeric",
         "last_success_at": "last_success_at",
@@ -407,16 +437,25 @@ def list_clients(connection: Connection, user_id: UUID, query: ClientListQuery) 
     }[query.sort_by]
     direction = {"asc": "ASC", "desc": "DESC"}[query.sort_order]
     offset = (query.page - 1) * query.page_size
-    rows = []
-    if offset < total:
-        params.update(limit=query.page_size, offset=offset)
-        rows = connection.execute(
-            _CLIENT_QUERY + "SELECT * FROM client_rows" + where
-            + f" ORDER BY {sort_column} {direction} NULLS LAST, id ASC LIMIT %(limit)s OFFSET %(offset)s",
-            params,
-        ).fetchall()
+    list_query = _CLIENT_QUERY + "SELECT * FROM client_rows" + where + f" ORDER BY {sort_column} {direction} NULLS LAST, id ASC"
+    cache_files: RiskCacheFiles = {}
+    if query.current_risk_grade is not None:
+        candidates = connection.execute(list_query, params).fetchall()
+        filtered = [
+            row for row in candidates if current_risk_grade(row, cache_files=cache_files) == query.current_risk_grade
+        ]
+        total = len(filtered)
+        rows = filtered[offset:offset + query.page_size]
+    else:
+        total = connection.execute(
+            _CLIENT_QUERY + "SELECT count(*) AS total FROM client_rows" + where, params,
+        ).fetchone()["total"]
+        rows = []
+        if offset < total:
+            params.update(limit=query.page_size, offset=offset)
+            rows = connection.execute(list_query + " LIMIT %(limit)s OFFSET %(offset)s", params).fetchall()
     return ClientListData(
-        items=[_list_item(row) for row in rows], page=query.page, page_size=query.page_size,
+        items=[_list_item(row, cache_files=cache_files) for row in rows], page=query.page, page_size=query.page_size,
         total=total, queried_at=queried_at,
     )
 

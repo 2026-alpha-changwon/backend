@@ -49,3 +49,23 @@ def get_current_writer_id(
     if isinstance(credentials, UUID):
         return credentials
     return get_session_user_id(connection, credentials)
+
+
+def get_referral_processor_id(
+    token: Annotated[str | None, Security(session_cookie)],
+    connection: Annotated[Connection, Depends(get_write_connection, scope="function")],
+) -> UUID:
+    if not token and (dev_processor_id := get_settings().dev_referral_processor_id) is not None:
+        return dev_processor_id
+    return get_current_writer_id(_get_write_credentials(token), connection)
+
+
+def get_referral_inbox_user_id(
+    token: Annotated[str | None, Security(session_cookie)],
+    connection: Annotated[Connection, Depends(get_connection)],
+) -> UUID:
+    if token:
+        return get_session_user_id(connection, token)
+    if (dev_processor_id := get_settings().dev_referral_processor_id) is not None:
+        return dev_processor_id
+    return get_current_user_id(get_session_token(token), connection)

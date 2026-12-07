@@ -14,6 +14,7 @@ _SEOUL = ZoneInfo("Asia/Seoul")
 _EARTH_RADIUS_M = 6_371_008.8
 _ALERT_TYPES = {"HEAT", "COLD"}
 _ALERT_LEVELS = {"ADVISORY", "WARNING"}
+RiskCacheFiles = dict[Path, Any]
 
 
 @dataclass(frozen=True)
@@ -28,9 +29,10 @@ class CachedRiskSource:
 
 def load_environment_input(
     cache_dir: Path, latitude: float, longitude: float, as_of_at: datetime, radius_m: float,
+    *, cache_files: RiskCacheFiles | None = None,
 ) -> CachedRiskSource | None:
     try:
-        dataset = _load_dataset(cache_dir / "elderly_pedestrian_accident_hotspots.json", as_of_at)
+        dataset = _load_dataset(cache_dir / "elderly_pedestrian_accident_hotspots.json", as_of_at, cache_files)
         coverage = dataset["coverage"]
         reference_year = coverage["reference_year"]
         published_date = date.fromisoformat(coverage["published_date"]) if coverage.get("published_date") else None
@@ -86,10 +88,12 @@ def load_environment_input(
     )
 
 
-def load_weather_input(cache_dir: Path, region_id: UUID, as_of_at: datetime) -> CachedRiskSource | None:
+def load_weather_input(
+    cache_dir: Path, region_id: UUID, as_of_at: datetime, *, cache_files: RiskCacheFiles | None = None,
+) -> CachedRiskSource | None:
     try:
-        areas = _load_dataset(cache_dir / "weather_areas.json", as_of_at)
-        alerts = _load_dataset(cache_dir / "weather_alerts.json", as_of_at)
+        areas = _load_dataset(cache_dir / "weather_areas.json", as_of_at, cache_files)
+        alerts = _load_dataset(cache_dir / "weather_alerts.json", as_of_at, cache_files)
         region_key = str(region_id)
         if region_key not in _codes(areas["coverage"]["region_ids"]):
             return None
@@ -151,9 +155,19 @@ def load_weather_input(cache_dir: Path, region_id: UUID, as_of_at: datetime) -> 
     )
 
 
-def _load_dataset(path: Path, as_of_at: datetime) -> dict[str, Any]:
-    with path.open(encoding="utf-8") as stream:
-        dataset = json.load(stream)
+def _load_dataset(path: Path, as_of_at: datetime, cache_files: RiskCacheFiles | None) -> dict[str, Any]:
+    if cache_files is not None and path in cache_files:
+        dataset = cache_files[path]
+    else:
+        try:
+            with path.open(encoding="utf-8") as stream:
+                dataset = json.load(stream)
+        except (OSError, ValueError):
+            dataset = None
+        if cache_files is not None:
+            cache_files[path] = dataset
+    if not isinstance(dataset, dict):
+        raise ValueError("자료 파일을 읽을 수 없습니다.")
     records = dataset["records"]
     coverage = dataset["coverage"]
     if not isinstance(coverage, dict):

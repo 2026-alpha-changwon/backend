@@ -4,7 +4,7 @@ from datetime import date
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, field_validator, model_validator
 
 from dto.common_dto import PageData, PaginationQuery, SuccessResponse
 
@@ -18,6 +18,7 @@ ReferralStatus = Literal["REQUESTED", "IN_PROGRESS", "COMPLETED", "REJECTED"]
 HistoryEventType = Literal[
     "CONTACT", "BENEFIT", "REFERRAL_REQUEST", "REFERRAL_STATUS_CHANGE",
 ]
+CurrentRiskGrade = Literal["LOW", "MEDIUM", "HIGH", "UNKNOWN"]
 
 
 class ClientListQuery(PaginationQuery):
@@ -28,6 +29,9 @@ class ClientListQuery(PaginationQuery):
     risk_grade: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1)
     ] | None = Field(default=None, description="위험모델의 등급 코드. 등급 경계는 모델 정책을 따름")
+    current_risk_grade: CurrentRiskGrade | None = Field(
+        default=None, description="대시보드 등급. 현재 유효한 완성 점수가 없으면 UNKNOWN",
+    )
     needs_benefit_review: bool | None = Field(
         default=None, description="NEEDS_REVIEW 혜택 존재 여부. 생략하면 양쪽 모두 조회",
     )
@@ -35,10 +39,20 @@ class ClientListQuery(PaginationQuery):
         default=None, ge=1,
         description="마지막 성공 확인이 조회 시각에서 N일 이전이거나 성공 이력이 없는 대상자",
     )
+    unchecked_week_start: date | None = Field(
+        default=None, description="한국 날짜 기준 해당 주에 성공 확인이 없는 대상자. 주간의 월요일을 지정",
+    )
     sort_by: Literal["priority", "last_success_at", "next_check_date"] = Field(
         default="priority", description="priority는 현재 표시하는 위험점수 기준",
     )
     sort_order: Literal["asc", "desc"] = "desc"
+
+    @field_validator("unchecked_week_start")
+    @classmethod
+    def validate_unchecked_week_start(cls, value: date | None) -> date | None:
+        if value is not None and value.weekday() != 0:
+            raise ValueError("unchecked_week_start는 한국 날짜 기준 월요일이어야 합니다.")
+        return value
 
 
 class ClientHistoryQuery(PaginationQuery):

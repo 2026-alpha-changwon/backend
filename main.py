@@ -8,9 +8,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
 
 from config.settings import get_settings
+from handler.benefit_handler import router as benefit_router
 from handler.client_handler import router as client_router
 from handler.contact_handler import router as contact_router
+from handler.dashboard_handler import router as dashboard_router
 from handler.plan_handler import router as plan_router
+from handler.referral_handler import router as referral_router
 from handler.risk_handler import router as risk_router
 from util.errors import ApiError
 from util.response import error_response
@@ -36,6 +39,9 @@ app.include_router(client_router)
 app.include_router(contact_router)
 app.include_router(plan_router)
 app.include_router(risk_router)
+app.include_router(dashboard_router)
+app.include_router(benefit_router)
+app.include_router(referral_router)
 
 
 @app.exception_handler(ApiError)

@@ -8,7 +8,7 @@
 
 API 요청 R01부터 R11까지의 업무 규칙과 공통 요구사항을 다룬다.
 
-R05 추천 자동 생성, R06 위험점수, R07 저장 후 점수 갱신은 구현과 검증을 마쳤으며 공용 배포를 앞두고 있습니다.
+프론트에서 사용하는 HTTP 경로와 스키마는 코드와 Swagger를 기준으로 합니다. 공용 서버의 `/docs`에서 실행 중인 버전을 확인할 수 있습니다.
 
 ## 요청하는 기능 API
 
@@ -209,7 +209,9 @@ R05 추천 자동 생성, R06 위험점수, R07 저장 후 점수 갱신은 구�
 
 세 경로는 GET 요청이며 본문을 받지 않습니다. 현재 사용자는 인증 계층에서 전달받으며 쿼리에 담당자 ID를 받지 않습니다. 기관, 기관과 사용자의 허용 지역 교집합, 현재 유효한 배정으로 조회 범위를 제한합니다. 권한 밖 상세, 이력은 존재하지 않는 대상자와 함께 404로 응답합니다.
 
-목록 쿼리는 `search`, `region_id`, `risk_grade`, `needs_benefit_review`, `unchecked_days`, `sort_by`, `sort_order`, `page`, `page_size`입니다. 이름, 가상 번호는 공백을 제거한 검색어로 부분 검색하며 빈 문자열은 전체 조회입니다. 필터는 모두 AND 조건입니다. `unchecked_days=N`은 마지막 성공 확인이 조회 시각에서 N일을 뺀 시각 이하이거나 성공 확인 이력이 없는 대상자를 조회합니다. `needs_benefit_review`는 생략하면 전체, true/false이면 해당 조건으로 조회합니다.
+목록은 `search`, `region_id`, `risk_grade`, `current_risk_grade`, `needs_benefit_review`, `unchecked_days`, `unchecked_week_start`, `sort_by`, `sort_order`, `page`, `page_size`를 받습니다. 이름과 가상 번호는 공백을 제거한 검색어로 부분 검색하며 빈 문자열은 전체 조회입니다. 필터는 모두 AND 조건입니다. `unchecked_days=N`은 마지막 성공 확인이 조회 시각에서 N일을 뺀 시각 이하이거나 성공 확인 이력이 없는 대상자를 조회합니다. `needs_benefit_review`는 생략하면 전체, true/false이면 해당 조건으로 조회합니다.
+
+`unchecked_week_start`는 한국 날짜 기준 월요일을 받아 R04 미확인 집계와 같은 규칙을 적용합니다. `current_risk_grade`는 R04 위험 카드에 사용하며 `LOW`, `MEDIUM`, `HIGH`, `UNKNOWN`을 받습니다. `risk_grade`는 이전부터 제공하던 표시 등급 필터입니다.
 
 정렬 기준은 `priority`, `last_success_at`, `next_check_date`이고 방향은 `asc`, `desc`입니다. 기본은 위험점수 내림차순(`priority`, `desc`)이며 모든 정렬에서 null을 마지막에 두고 동률은 대상자 ID 오름차순으로 고정합니다. 페이지는 기본 1, 페이지당 기본 20명, 최대 100명입니다. 마지막 페이지 이후의 요청은 200과 빈 items를 반환합니다. total은 권한과 필터를 적용한 전체 인원수입니다.
 
@@ -227,7 +229,15 @@ R03의 세 조회 경로는 라즈베리파이 API에서 기존 `changwon_dev`�
 
 ### R04 담당자 대시보드
 
-선택 주간의 담당 수, 위험등급별 인원, 미확인 인원, 방문, 전화, 모니터링별 큐 건수, 혜택 확인 필요 인원을 조회한다. 같은 시점의 자료로 집계하고 기준시각을 제공한다. 미확인 인원의 정의와 배정 변경 반영 시점은 상세 설계에서 합의한다. 담당자 배정 명단의 업무 집계와 주민 전체 통계는 구분한다.
+`GET /dashboard?week_start=YYYY-MM-DD`는 한국 날짜 기준 월요일을 받아 하나의 읽기 스냅샷에서 담당 업무를 집계합니다. `queried_at`은 집계 기준시각이며 `assignment_scope`는 `CURRENT_ASSIGNMENT`입니다. 조회 시점에 유효한 담당 배정 범위를 사용합니다.
+
+| 응답 필드 | 집계와 연결 화면 |
+| --- | --- |
+| `assigned_count` | R03에서 볼 수 있는 고유 대상자 수입니다. |
+| `risk_grade_counts` | 현재 유효한 완성 등급은 `LOW`, `MEDIUM`, `HIGH`에 집계합니다. 결과가 없거나 미완성, 오래된 점수는 `UNKNOWN`입니다. `GET /clients?current_risk_grade=UNKNOWN` 등에 연결합니다. |
+| `unchecked_count` | 선택 주 월요일 00시부터 다음 월요일 직전까지, 조회 기준시각까지 성공 연락이 없는 인원입니다. `unchecked_rule`은 `NO_SUCCESS_IN_SELECTED_WEEK`이며 `GET /clients?unchecked_week_start=YYYY-MM-DD`에 연결합니다. |
+| `plan_counts` | `GET /plans`와 같은 배치와 계획 범위로 현재 `VISIT`, `PHONE`, `MONITOR` 건수를 반환합니다. |
+| `needs_benefit_review_count` | `NEEDS_REVIEW` 혜택이 하나 이상 있는 고유 대상자 수입니다. `GET /clients?needs_benefit_review=true`에 연결합니다. |
 
 ### R05 방문 및 전화 계획
 
@@ -351,11 +361,35 @@ R03의 세 조회 경로는 라즈베리파이 API에서 기존 `changwon_dev`�
 
 담당자는 확인 필요/안내 완료/서류 준비/신청 지원/신청 완료/기관 확인 수급/보류를 기록한다. 보류에는 사유, 기관 확인 수급에는 확인 근거, 확인일이 필요하다. 신청 완료와 수급 확정, 자격 적격은 구분한다. 진행된 상태를 새 안내 기록 때문에 이전 단계로 되돌리지 않고 행동 이력을 유지한다.
 
+| 메서드와 경로 | 프론트 연동 |
+| --- | --- |
+| `GET /clients/{client_id}/benefits` | `items`에는 기존 연결의 현재 지원 상태, 실제 수급 확인 상태, 판정, 유효한 제도 안내, 행동 이력이 있습니다. `available_guidance`에는 아직 연결하지 않은 유효 제도의 신청 안내와 확인이 필요한 조건이 있습니다. |
+| `POST /clients/{client_id}/benefits/{benefit_id}/actions` | `request_key`, `expected_version`, `action`을 보냅니다. 첫 기록은 `expected_version: null`로 연결과 행동을 함께 저장합니다. 기존 연결은 최신 `version`을 보냅니다. 선택한 안내의 `benefit_version_id`를 보낼 수 있습니다. |
+
+`guidance`는 신청 방식, 신청 시점 안내 문구, 필요 서류, 대리신청 여부와 조건, 저장된 출처와 검토일을 반환합니다. 신청 시점 자료가 없으면 `application_start_rule`은 `null`입니다. 현재 확인할 자료가 부족한 후보는 `INCOMPLETE`로 표시하고 근거와 미확인 조건을 제공합니다. 현재 안내 기준을 적용한 조회 미리보기에는 `screened_at: null`과 한국시간 기준 `evaluated_on`, `age`가 있습니다. 저장 판정의 입력, 안내 버전, 만 나이가 달라지면 `screening.stale`을 `true`로 표시하고 현재 미리보기를 `current_screening`에 제공합니다. 제도의 최종 자격은 관련 기관에서 판단합니다.
+
+노인맞춤돌봄서비스 안내 버전 `CARE-2026-02`는 평가일의 만 65세 기준을 확인합니다. 수급 유형, 중복 서비스 여부, 선정 조사 결과는 미확인 조건으로 제공합니다. [정부24 노인맞춤돌봄서비스 신청](https://www.gov.kr/portal/service/serviceInfo/SSE000000050) [보건복지부 노인맞춤돌봄서비스](https://www.mohw.go.kr/menu.es?mid=a10712010400)
+
+지원 행동은 `DISCOVERED`, `GUIDED`, `DOCUMENTS_PREPARED`, `APPLICATION_ASSISTED`, `APPLIED`, `DEFERRED`, `RESUMED`입니다. 진행 이후에 안내를 다시 기록하면 현재 지원 단계는 유지됩니다. `DEFERRED`는 사유가 필요하며 `RESUMED`는 보류 직전 상태로 복귀합니다. `RECEIPT_VERIFIED`는 `receipt_status`에 `CONFIRMED` 또는 `NOT_RECEIVING`, `receipt_evidence`에 근거, `receipt_verified_at`에 시간대를 포함한 확인 일시를 받습니다. 수급 상태와 지원 상태는 각각 유지합니다.
+
+응답에는 갱신 상태, 버전, `action_record`, 현재 `screening`이 있습니다. 첫 지원 행동이거나 기존 판정이 없거나 오래되면 같은 거래에서 현재 후보 확인 결과도 저장합니다. 같은 입력의 재전송에는 `request_key`를 유지합니다. 입력을 바꿔 같은 키를 쓰거나 버전이 일치하지 않으면 `409`입니다.
+
 ### R09 부서 연계 및 처리 관리
 
 지역, 업무 유형에 맞는 연계 기관명, 담당 업무, 지역, 연락 정보를 조회한다. 담당자가 현장 기록, 기관, 사유, 요청 조치, 희망일을 입력하면 연계 요청을 등록하고 접수 식별 정보, 처리 상태를 확인할 수 있어야 한다.
 
 조회 결과에는 대상자, 관련 기록, 기관, 사유, 요청 조치, 희망일, 요청/접수/완료일, 결과, 처리 이력이 필요하다. 권한 있는 처리자는 요청→진행→완료 또는 요청/진행→반려로 처리하며 결과, 사유, 처리자를 남긴다. MVP는 내부 데모 요청이며 실제 외부 발송 여부와 데모 여부를 구분한다.
+
+| 메서드와 경로 | 프론트 연동 |
+| --- | --- |
+| `GET /clients/{client_id}/referral-organizations` | 기존 현장 기록의 `contact_id`를 지정합니다. 지역에서 해당 업무를 맡는 기관의 연락처와 업무 목록을 반환합니다. `service_type`으로 좁힐 수 있습니다. |
+| `GET /clients/{client_id}/referrals` | 대상자의 연계 목록을 상태와 페이지 조건으로 조회합니다. |
+| `POST /clients/{client_id}/referrals` | `request_key`, `contact_id`, `target_organization_id`, `reason`, `requested_action`을 보냅니다. `service_type`과 `due_date`는 선택입니다. `201`에 연계 ID, 현재 상태와 최초 이력이 있습니다. |
+| `GET /referrals/inbox` | 수신기관 처리자의 지역과 업무 범위 안에서 받은 요청을 조회합니다. |
+| `GET /referrals/{referral_id}` | 권한 범위의 요청, 현재 상태와 시각, 처리 이력을 조회합니다. |
+| `POST /referrals/{referral_id}/status` | `request_key`, `expected_version`, `status`를 보냅니다. `COMPLETED`, `REJECTED`에는 `result`가 필요하며 `reason`을 함께 기록할 수 있습니다. |
+
+상태는 `REQUESTED`에서 `IN_PROGRESS` 또는 `REJECTED`로, `IN_PROGRESS`에서 `COMPLETED` 또는 `REJECTED`로 바뀝니다. 처리 응답은 새 버전과 추가 이력을 반환합니다. 같은 입력과 요청 키의 재전송에는 최초 응답을 반환합니다. 응답의 `demo: true`, `delivery_status: NOT_SENT`는 내부 데모 기록임을 나타냅니다. 공용 개발 서버의 `DEV_REFERRAL_PROCESSOR_ID`는 받은함과 처리 결과 등록에 사용합니다.
 
 ### R10 지역 현황 및 자원 정보
 

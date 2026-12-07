@@ -70,19 +70,38 @@ def find_latest_plan_batch(
     ).fetchone()
 
 
+def _week_scope(user_id: UUID, week_start: date, queried_at: datetime, batch: dict) -> tuple[dict, list[str]]:
+    params = {"user_id": user_id, "week_start": week_start, "queried_at": queried_at, "batch_id": batch["id"]}
+    conditions = ["plan.week_start = %(week_start)s"]
+    if batch["ranking_policy"].get("source") != "AUTO":
+        conditions.append("plan.batch_id = %(batch_id)s")
+    return params, conditions
+
+
+def count_weekly_plans_by_channel(
+    connection: Connection, user_id: UUID, organization_id: UUID, week_start: date, queried_at: datetime,
+) -> dict[str, int]:
+    counts = {"VISIT": 0, "PHONE": 0, "MONITOR": 0}
+    batch = find_latest_plan_batch(connection, user_id, organization_id, week_start, queried_at)
+    if batch is None:
+        return counts
+    params, conditions = _week_scope(user_id, week_start, queried_at, batch)
+    rows = connection.execute(
+        _PLAN_ROWS + "SELECT plan.channel, count(*) AS total FROM plan_rows plan WHERE "
+        + " AND ".join(conditions) + " GROUP BY plan.channel",
+        params,
+    ).fetchall()
+    counts.update({row["channel"]: row["total"] for row in rows})
+    return counts
+
+
 def list_plans(connection: Connection, user_id: UUID, query: PlanListQuery) -> PlanListData:
     context = _query_context(connection, user_id)
     batch = find_latest_plan_batch(connection, user_id, context["organization_id"], query.week_start, context["queried_at"])
     items = []
     total = 0
     if batch is not None:
-        params = {
-            "user_id": user_id, "batch_id": batch["id"], "week_start": query.week_start,
-            "queried_at": context["queried_at"],
-        }
-        conditions = ["plan.week_start = %(week_start)s"]
-        if batch.pop("ranking_policy").get("source") != "AUTO":
-            conditions.append("plan.batch_id = %(batch_id)s")
+        params, conditions = _week_scope(user_id, query.week_start, context["queried_at"], batch)
         for field, value in (
             ("region_id", query.region_id),
             ("channel", query.channel),

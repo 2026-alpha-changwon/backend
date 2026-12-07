@@ -6,13 +6,15 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from config.settings import get_settings
-from data.risk_sources import CachedRiskSource, load_environment_input, load_weather_input
+from data.risk_sources import CachedRiskSource, RiskCacheFiles, load_environment_input, load_weather_input
 
 
 _SEOUL = ZoneInfo("Asia/Seoul")
 
 
-def external_sources(row: dict[str, Any]) -> dict[str, CachedRiskSource]:
+def external_sources(
+    row: dict[str, Any], *, cache_files: RiskCacheFiles | None = None,
+) -> dict[str, CachedRiskSource]:
     cache_dir = get_settings().cache_dir
     if cache_dir is None:
         return {}
@@ -26,10 +28,11 @@ def external_sources(row: dict[str, Any]) -> dict[str, CachedRiskSource]:
         if radius > 0:
             environment = load_environment_input(
                 cache_dir, float(row["latitude"]), float(row["longitude"]), row["as_of_at"], radius,
+                cache_files=cache_files,
             )
             if environment is not None:
                 sources["nearest_distance_m"] = _with_location_evidence(row, environment)
-    weather = load_weather_input(cache_dir, row["region_id"], row["as_of_at"])
+    weather = load_weather_input(cache_dir, row["region_id"], row["as_of_at"], cache_files=cache_files)
     if weather is not None:
         sources["weather_alerts"] = weather
     return sources
