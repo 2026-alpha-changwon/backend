@@ -10,9 +10,10 @@ from typing import Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from util.geo import EARTH_RADIUS_M, distance_m
+
 
 _SEOUL = ZoneInfo("Asia/Seoul")
-_EARTH_RADIUS_M = 6_371_008.8
 _ALERT_TYPES = {"HEAT", "COLD"}
 _ALERT_LEVELS = {"ADVISORY", "WARNING"}
 _ENVIRONMENT_FILE = "elderly_pedestrian_accident_hotspots.json"
@@ -64,7 +65,7 @@ def load_environment_input(
             name = _text(record["name"])
             if type(record["reference_year"]) is not int or record["reference_year"] != reference_year:
                 return None
-            distance = _distance_m(latitude, longitude, point_latitude, point_longitude)
+            distance = distance_m(latitude, longitude, point_latitude, point_longitude)
             if distance > radius_m:
                 continue
             if nearest is None or (distance, source_record_id) < (nearest["distance_m"], nearest["source_record_id"]):
@@ -235,7 +236,8 @@ def _snapshot_metadata(dataset: dict[str, Any]) -> dict[str, Any]:
     return {
         key: dataset[key] for key in (
             "dataset_version", "source_id", "source_url", "reference_date", "last_success_at", "coverage",
-        )
+            "source_sha256", "fetched_at",
+        ) if key in dataset
     }
 
 
@@ -292,7 +294,7 @@ def _covers_radius(
 ) -> bool:
     if not math.isfinite(radius_m) or radius_m <= 0:
         return False
-    angular_radius = radius_m / _EARTH_RADIUS_M
+    angular_radius = radius_m / EARTH_RADIUS_M
     latitude_span = math.degrees(angular_radius)
     if abs(latitude) + latitude_span >= 90:
         return False
@@ -303,12 +305,3 @@ def _covers_radius(
         -180 <= west <= radius_west and radius_east <= east <= 180
         and south <= latitude - latitude_span and latitude + latitude_span <= north
     )
-
-
-def _distance_m(latitude: float, longitude: float, point_latitude: float, point_longitude: float) -> float:
-    latitude_delta = math.radians(point_latitude - latitude)
-    longitude_delta = math.radians(point_longitude - longitude)
-    haversine = math.sin(latitude_delta / 2) ** 2 + (
-        math.cos(math.radians(latitude)) * math.cos(math.radians(point_latitude)) * math.sin(longitude_delta / 2) ** 2
-    )
-    return 2 * _EARTH_RADIUS_M * math.asin(math.sqrt(min(haversine, 1.0)))

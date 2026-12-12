@@ -197,7 +197,10 @@ def refresh_weather(cache_dir: Path, changwon_region_ids: list[UUID], validity: 
         _mark_weather_failed(cache_dir / "weather_alerts.json")
         raise
     fetched = fetched_at.isoformat()
-    digest = hashlib.sha256(source).hexdigest()
+    # 원문은 매 요청마다 달라질 수 있어 검증된 창원 특보 내용으로 버전을 매깁니다.
+    alerts.sort(key=lambda row: row["alert_id"])
+    payload = json.dumps(alerts, sort_keys=True, separators=(",", ":")).encode()
+    version = "KMA-CHANGWON-1-" + hashlib.sha256(payload).hexdigest()
     region_ids = sorted({str(region_id) for region_id in changwon_region_ids})
     reference_date = fetched_at.date().isoformat()
     base = {
@@ -215,7 +218,8 @@ def refresh_weather(cache_dir: Path, changwon_region_ids: list[UUID], validity: 
         ],
     }
     alert_data = {
-        **base, "dataset_version": digest, "source_id": "KMA_CURRENT_WARNINGS", "source_url": WARNING_URL,
+        **base, "dataset_version": version, "source_sha256": hashlib.sha256(source).hexdigest(),
+        "source_id": "KMA_CURRENT_WARNINGS", "source_url": WARNING_URL,
         "coverage": {
             "complete": True, "area_codes": [_AREA_CODE], "alert_types": sorted(_TYPE.values()),
             "valid_from": fetched, "valid_to": (fetched_at + validity).isoformat(),

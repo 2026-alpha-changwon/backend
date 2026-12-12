@@ -1,0 +1,504 @@
+{
+  "source": "행정안전부 지역별 행정동 성별 연령별 주민등록 1인세대수",
+  "source_url": "https://www.data.go.kr/data/15097973/fileData.do",
+  "reference_date": "2026-11-30",
+  "source_sha256": "bec90a6e7799a4c23137b6d83e3df0786a3488558149827f5386bb8e8a560d6e",
+  "unit": "세대",
+  "code_system": "행정안전부 주민등록 행정기관코드",
+  "definition": "single_households는 전 연령 주민등록 1인세대, age65_single_households는 65세부터 110세 이상까지 남녀 1인세대의 합계입니다. 실제 독거 여부는 별도 확인이 필요합니다. 구와 시는 하위 읍면동의 합계입니다.",
+  "pilot_dong_codes": [
+    "4812351000",
+    "4812352000",
+    "4812354000"
+  ],
+  "regions": [
+    {
+      "code": "4812000000",
+      "parent_code": null,
+      "name": "창원시",
+      "level": "CITY",
+      "single_households": 184675,
+      "age65_single_households": 64061
+    },
+    {
+      "code": "4812100000",
+      "parent_code": "4812000000",
+      "name": "의창구",
+      "level": "DISTRICT",
+      "single_households": 39923,
+      "age65_single_households": 12948
+    },
+    {
+      "code": "4812125000",
+      "parent_code": "4812100000",
+      "name": "동읍",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3945,
+      "age65_single_households": 1815
+    },
+    {
+      "code": "4812131000",
+      "parent_code": "4812100000",
+      "name": "북면",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 4657,
+      "age65_single_households": 1810
+    },
+    {
+      "code": "4812132000",
+      "parent_code": "4812100000",
+      "name": "대산면",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1848,
+      "age65_single_households": 994
+    },
+    {
+      "code": "4812151000",
+      "parent_code": "4812100000",
+      "name": "의창동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 7488,
+      "age65_single_households": 2514
+    },
+    {
+      "code": "4812152000",
+      "parent_code": "4812100000",
+      "name": "팔룡동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 4696,
+      "age65_single_households": 981
+    },
+    {
+      "code": "4812153000",
+      "parent_code": "4812100000",
+      "name": "명곡동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 7429,
+      "age65_single_households": 2450
+    },
+    {
+      "code": "4812154000",
+      "parent_code": "4812100000",
+      "name": "봉림동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 9860,
+      "age65_single_households": 2384
+    },
+    {
+      "code": "4812300000",
+      "parent_code": "4812000000",
+      "name": "성산구",
+      "level": "DISTRICT",
+      "single_households": 39480,
+      "age65_single_households": 8397
+    },
+    {
+      "code": "4812351000",
+      "parent_code": "4812300000",
+      "name": "반송동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 4256,
+      "age65_single_households": 1372
+    },
+    {
+      "code": "4812351500",
+      "parent_code": "4812300000",
+      "name": "용지동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 4968,
+      "age65_single_households": 1066
+    },
+    {
+      "code": "4812352000",
+      "parent_code": "4812300000",
+      "name": "중앙동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 10855,
+      "age65_single_households": 1344
+    },
+    {
+      "code": "4812353000",
+      "parent_code": "4812300000",
+      "name": "상남동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3289,
+      "age65_single_households": 684
+    },
+    {
+      "code": "4812354000",
+      "parent_code": "4812300000",
+      "name": "사파동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 7164,
+      "age65_single_households": 1635
+    },
+    {
+      "code": "4812355000",
+      "parent_code": "4812300000",
+      "name": "가음정동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 4958,
+      "age65_single_households": 1322
+    },
+    {
+      "code": "4812356000",
+      "parent_code": "4812300000",
+      "name": "성주동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2619,
+      "age65_single_households": 501
+    },
+    {
+      "code": "4812357000",
+      "parent_code": "4812300000",
+      "name": "웅남동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1371,
+      "age65_single_households": 473
+    },
+    {
+      "code": "4812500000",
+      "parent_code": "4812000000",
+      "name": "마산합포구",
+      "level": "DISTRICT",
+      "single_households": 38108,
+      "age65_single_households": 16755
+    },
+    {
+      "code": "4812531000",
+      "parent_code": "4812500000",
+      "name": "구산면",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1280,
+      "age65_single_households": 761
+    },
+    {
+      "code": "4812532000",
+      "parent_code": "4812500000",
+      "name": "진동면",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2369,
+      "age65_single_households": 1029
+    },
+    {
+      "code": "4812533000",
+      "parent_code": "4812500000",
+      "name": "진북면",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 986,
+      "age65_single_households": 574
+    },
+    {
+      "code": "4812534000",
+      "parent_code": "4812500000",
+      "name": "진전면",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1195,
+      "age65_single_households": 823
+    },
+    {
+      "code": "4812551000",
+      "parent_code": "4812500000",
+      "name": "현동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2366,
+      "age65_single_households": 1025
+    },
+    {
+      "code": "4812552000",
+      "parent_code": "4812500000",
+      "name": "가포동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1250,
+      "age65_single_households": 360
+    },
+    {
+      "code": "4812553000",
+      "parent_code": "4812500000",
+      "name": "월영동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 5351,
+      "age65_single_households": 1876
+    },
+    {
+      "code": "4812554000",
+      "parent_code": "4812500000",
+      "name": "문화동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3440,
+      "age65_single_households": 1136
+    },
+    {
+      "code": "4812556500",
+      "parent_code": "4812500000",
+      "name": "반월중앙동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2433,
+      "age65_single_households": 1302
+    },
+    {
+      "code": "4812557000",
+      "parent_code": "4812500000",
+      "name": "완월동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1630,
+      "age65_single_households": 841
+    },
+    {
+      "code": "4812558000",
+      "parent_code": "4812500000",
+      "name": "자산동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1788,
+      "age65_single_households": 1023
+    },
+    {
+      "code": "4812561000",
+      "parent_code": "4812500000",
+      "name": "교방동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3191,
+      "age65_single_households": 1540
+    },
+    {
+      "code": "4812563000",
+      "parent_code": "4812500000",
+      "name": "오동동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 5873,
+      "age65_single_households": 2409
+    },
+    {
+      "code": "4812564000",
+      "parent_code": "4812500000",
+      "name": "합포동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1803,
+      "age65_single_households": 811
+    },
+    {
+      "code": "4812565000",
+      "parent_code": "4812500000",
+      "name": "산호동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3153,
+      "age65_single_households": 1245
+    },
+    {
+      "code": "4812700000",
+      "parent_code": "4812000000",
+      "name": "마산회원구",
+      "level": "DISTRICT",
+      "single_households": 32739,
+      "age65_single_households": 14452
+    },
+    {
+      "code": "4812725000",
+      "parent_code": "4812700000",
+      "name": "내서읍",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 8326,
+      "age65_single_households": 3420
+    },
+    {
+      "code": "4812751000",
+      "parent_code": "4812700000",
+      "name": "회원1동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2477,
+      "age65_single_households": 1414
+    },
+    {
+      "code": "4812752000",
+      "parent_code": "4812700000",
+      "name": "회원2동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1747,
+      "age65_single_households": 883
+    },
+    {
+      "code": "4812754500",
+      "parent_code": "4812700000",
+      "name": "석전동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3301,
+      "age65_single_households": 1622
+    },
+    {
+      "code": "4812755000",
+      "parent_code": "4812700000",
+      "name": "회성동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1354,
+      "age65_single_households": 751
+    },
+    {
+      "code": "4812756000",
+      "parent_code": "4812700000",
+      "name": "양덕1동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2627,
+      "age65_single_households": 1122
+    },
+    {
+      "code": "4812757000",
+      "parent_code": "4812700000",
+      "name": "양덕2동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3390,
+      "age65_single_households": 1283
+    },
+    {
+      "code": "4812758000",
+      "parent_code": "4812700000",
+      "name": "합성1동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2079,
+      "age65_single_households": 872
+    },
+    {
+      "code": "4812759000",
+      "parent_code": "4812700000",
+      "name": "합성2동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2551,
+      "age65_single_households": 990
+    },
+    {
+      "code": "4812760000",
+      "parent_code": "4812700000",
+      "name": "구암1동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1975,
+      "age65_single_households": 1000
+    },
+    {
+      "code": "4812761000",
+      "parent_code": "4812700000",
+      "name": "구암2동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1959,
+      "age65_single_households": 754
+    },
+    {
+      "code": "4812762000",
+      "parent_code": "4812700000",
+      "name": "봉암동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 953,
+      "age65_single_households": 341
+    },
+    {
+      "code": "4812900000",
+      "parent_code": "4812000000",
+      "name": "진해구",
+      "level": "DISTRICT",
+      "single_households": 34425,
+      "age65_single_households": 11509
+    },
+    {
+      "code": "4812953000",
+      "parent_code": "4812900000",
+      "name": "충무동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3603,
+      "age65_single_households": 1306
+    },
+    {
+      "code": "4812954000",
+      "parent_code": "4812900000",
+      "name": "여좌동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2140,
+      "age65_single_households": 1121
+    },
+    {
+      "code": "4812955000",
+      "parent_code": "4812900000",
+      "name": "태백동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 966,
+      "age65_single_households": 542
+    },
+    {
+      "code": "4812956000",
+      "parent_code": "4812900000",
+      "name": "경화동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1225,
+      "age65_single_households": 589
+    },
+    {
+      "code": "4812957000",
+      "parent_code": "4812900000",
+      "name": "병암동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1472,
+      "age65_single_households": 699
+    },
+    {
+      "code": "4812958000",
+      "parent_code": "4812900000",
+      "name": "석동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2884,
+      "age65_single_households": 644
+    },
+    {
+      "code": "4812959000",
+      "parent_code": "4812900000",
+      "name": "이동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 2850,
+      "age65_single_households": 918
+    },
+    {
+      "code": "4812960000",
+      "parent_code": "4812900000",
+      "name": "자은동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 3208,
+      "age65_single_households": 1207
+    },
+    {
+      "code": "4812961000",
+      "parent_code": "4812900000",
+      "name": "덕산동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1541,
+      "age65_single_households": 683
+    },
+    {
+      "code": "4812962000",
+      "parent_code": "4812900000",
+      "name": "풍호동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1928,
+      "age65_single_households": 817
+    },
+    {
+      "code": "4812963000",
+      "parent_code": "4812900000",
+      "name": "웅천동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1877,
+      "age65_single_households": 663
+    },
+    {
+      "code": "4812964000",
+      "parent_code": "4812900000",
+      "name": "웅동1동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 1367,
+      "age65_single_households": 548
+    },
+    {
+      "code": "4812965000",
+      "parent_code": "4812900000",
+      "name": "웅동2동",
+      "level": "EUP_MYEON_DONG",
+      "single_households": 9364,
+      "age65_single_households": 1772
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from handler.contact_handler import router as contact_router
 from handler.dashboard_handler import router as dashboard_router
 from handler.plan_handler import router as plan_router
 from handler.referral_handler import router as referral_router
+from handler.region_handler import router as region_router
 from handler.report_handler import router as report_router
 from handler.risk_handler import router as risk_router
 from util.errors import ApiError
@@ -44,6 +45,7 @@ app.include_router(dashboard_router)
 app.include_router(benefit_router)
 app.include_router(referral_router)
 app.include_router(report_router)
+app.include_router(region_router)
 
 
 @app.exception_handler(ApiError)

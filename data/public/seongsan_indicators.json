@@ -1,0 +1,213 @@
+{
+  "code_system": "MOIS_ADMIN_DONG",
+  "sources": [
+    {
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf",
+      "sha256": "b0daf15755b911fe0705b2e0d1263322c94fe698ed669f72d9e714197e2ae5ad",
+      "hash_scope": "원본 파일",
+      "checked_on": "2026-12-13"
+    },
+    {
+      "source": "전국노인장애인보호구역표준데이터",
+      "source_url": "https://www.data.go.kr/data/15034532/standard.do",
+      "sha256": "9186dafd543b4b8c7a2c103de1fbf5f0e6fe7ba1c00f5f6c68cd32e10259121e",
+      "hash_scope": "공공데이터포털 JSON 원본에서 창원시가 포함된 행을 원본 순서와 필드 순서로 추출한 UTF-8 JSON 배열",
+      "checked_on": "2026-12-13"
+    }
+  ],
+  "items": [
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351000",
+      "metric": "basic_pension_recipients",
+      "label": "기초연금 수급 인원",
+      "value": 2986,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=244",
+      "description": "동별 복지대상자 현황의 기초연금 인원입니다. 가구 수와 구분합니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "metric": "basic_pension_recipients",
+      "label": "기초연금 수급 인원",
+      "value": 2474,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=263",
+      "description": "동별 복지대상자 현황의 기초연금 인원입니다. 가구 수와 구분합니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812354000",
+      "metric": "basic_pension_recipients",
+      "label": "기초연금 수급 인원",
+      "value": 3827,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=312",
+      "description": "동별 복지대상자 현황의 기초연금 인원입니다. 가구 수와 구분합니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812353000",
+      "metric": "basic_pension_recipients",
+      "label": "기초연금 수급 인원",
+      "value": 1653,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=295",
+      "description": "동별 복지대상자 현황의 기초연금 인원입니다. 가구 수와 구분합니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351500",
+      "metric": "basic_pension_recipients",
+      "label": "기초연금 수급 인원",
+      "value": 1995,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=279",
+      "description": "동별 복지대상자 현황의 기초연금 인원입니다. 가구 수와 구분합니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812355000",
+      "metric": "basic_pension_recipients",
+      "label": "기초연금 수급 인원",
+      "value": 3002,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=326",
+      "description": "동별 복지대상자 현황의 기초연금 인원입니다. 가구 수와 구분합니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812356000",
+      "metric": "basic_pension_recipients",
+      "label": "기초연금 수급 인원",
+      "value": 1334,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=343",
+      "description": "동별 복지대상자 현황의 기초연금 인원입니다. 가구 수와 구분합니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "metric": "basic_pension_recipients",
+      "label": "기초연금 수급 인원",
+      "value": 1166,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=359",
+      "description": "동별 복지대상자 현황의 기초연금 인원입니다. 가구 수와 구분합니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": null,
+      "metric": "basic_livelihood_recipients",
+      "label": "기초생활수급 인원",
+      "value": 3431,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=63",
+      "description": "성산구 기초생활수급자 현황에 공표된 합계 인원입니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351500",
+      "metric": "basic_livelihood_recipients",
+      "label": "기초생활수급 인원",
+      "value": 2130,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=279",
+      "description": "용지동의 기초생활수급자 인원입니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812356000",
+      "metric": "elderly_living_alone",
+      "label": "독거노인 수",
+      "value": 435,
+      "unit": "명",
+      "reference_date": "2025-09-01",
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=341",
+      "description": "성주동의 홀로 어르신 돌봄 사업 자료에서 동 노인 현황으로 공표한 인원입니다."
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": null,
+      "metric": "protection_zones",
+      "label": "노인 및 장애인 보호구역 등록 건수",
+      "value": 8,
+      "unit": "건",
+      "reference_date": "2026-06-24",
+      "source": "전국노인장애인보호구역표준데이터",
+      "source_url": "https://www.data.go.kr/data/15034532/standard.do",
+      "description": "창원시 제공 표준데이터의 구별 보호구역 등록 건수입니다. 사고 건수와 지역 위험도는 별도 지표입니다."
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": null,
+      "metric": "protection_zones",
+      "label": "노인 및 장애인 보호구역 등록 건수",
+      "value": 1,
+      "unit": "건",
+      "reference_date": "2026-06-24",
+      "source": "전국노인장애인보호구역표준데이터",
+      "source_url": "https://www.data.go.kr/data/15034532/standard.do",
+      "description": "창원시 제공 표준데이터의 구별 보호구역 등록 건수입니다. 사고 건수와 지역 위험도는 별도 지표입니다."
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": null,
+      "metric": "protection_zones",
+      "label": "노인 및 장애인 보호구역 등록 건수",
+      "value": 4,
+      "unit": "건",
+      "reference_date": "2026-06-24",
+      "source": "전국노인장애인보호구역표준데이터",
+      "source_url": "https://www.data.go.kr/data/15034532/standard.do",
+      "description": "창원시 제공 표준데이터의 구별 보호구역 등록 건수입니다. 사고 건수와 지역 위험도는 별도 지표입니다."
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": null,
+      "metric": "protection_zones",
+      "label": "노인 및 장애인 보호구역 등록 건수",
+      "value": 1,
+      "unit": "건",
+      "reference_date": "2026-06-24",
+      "source": "전국노인장애인보호구역표준데이터",
+      "source_url": "https://www.data.go.kr/data/15034532/standard.do",
+      "description": "창원시 제공 표준데이터의 구별 보호구역 등록 건수입니다. 사고 건수와 지역 위험도는 별도 지표입니다."
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": null,
+      "metric": "protection_zones",
+      "label": "노인 및 장애인 보호구역 등록 건수",
+      "value": 3,
+      "unit": "건",
+      "reference_date": "2026-06-24",
+      "source": "전국노인장애인보호구역표준데이터",
+      "source_url": "https://www.data.go.kr/data/15034532/standard.do",
+      "description": "창원시 제공 표준데이터의 구별 보호구역 등록 건수입니다. 사고 건수와 지역 위험도는 별도 지표입니다."
+    }
+  ]
+}

@@ -1,0 +1,3210 @@
+{
+  "source": "행정안전부 행정기관 및 관할구역 코드 현황",
+  "source_url": "https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000052&nttId=130674",
+  "reference_date": "2026-10-30",
+  "archive_sha256": "cce7299a01bfb29edc234884dbd4afa87b4a3a899ae3aefb9d6e4d0fe7b82509",
+  "source_file": "jscode20261026/KIKmix.20261026",
+  "pilot_dong_codes": [
+    "4812351000",
+    "4812352000",
+    "4812354000"
+  ],
+  "definition": "구와 읍면동은 행정기관코드, legal_code는 법정구역의 코드입니다. 읍과 면은 상위 읍면 자체와 하위 리 관계를 원본대로 담았습니다. multiple_dongs가 true이면 한 법정코드가 여러 행정동에 걸치므로 코드 하나로 행정동을 지정할 수 없습니다. valid_from은 원본의 관계 생성일입니다.",
+  "items": [
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125000",
+      "legal_name": "동읍",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125021",
+      "legal_name": "용강리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125022",
+      "legal_name": "용전리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125023",
+      "legal_name": "남산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125024",
+      "legal_name": "덕천리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125025",
+      "legal_name": "덕산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125026",
+      "legal_name": "봉산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125027",
+      "legal_name": "송정리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125028",
+      "legal_name": "용정리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125029",
+      "legal_name": "단계리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125030",
+      "legal_name": "무성리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125031",
+      "legal_name": "무점리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125032",
+      "legal_name": "용잠리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125033",
+      "legal_name": "신방리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125034",
+      "legal_name": "다호리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125035",
+      "legal_name": "월잠리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125036",
+      "legal_name": "화양리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125037",
+      "legal_name": "석산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125038",
+      "legal_name": "금산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125039",
+      "legal_name": "봉곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125040",
+      "legal_name": "봉강리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125041",
+      "legal_name": "본포리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125042",
+      "legal_name": "노연리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125043",
+      "legal_name": "산남리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812125000",
+      "dong_name": "동읍",
+      "legal_code": "4812125044",
+      "legal_name": "죽동리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131000",
+      "legal_name": "북면",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131021",
+      "legal_name": "지개리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131022",
+      "legal_name": "고암리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131023",
+      "legal_name": "대산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131024",
+      "legal_name": "월촌리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131025",
+      "legal_name": "월백리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131026",
+      "legal_name": "화천리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131027",
+      "legal_name": "외감리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131028",
+      "legal_name": "감계리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131029",
+      "legal_name": "동전리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131030",
+      "legal_name": "무동리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131031",
+      "legal_name": "무곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131032",
+      "legal_name": "내곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131033",
+      "legal_name": "상천리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131034",
+      "legal_name": "하천리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131035",
+      "legal_name": "외산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131036",
+      "legal_name": "신촌리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131037",
+      "legal_name": "마산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812131000",
+      "dong_name": "북면",
+      "legal_code": "4812131038",
+      "legal_name": "월계리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132000",
+      "legal_name": "대산면",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132021",
+      "legal_name": "갈전리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132022",
+      "legal_name": "일동리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132023",
+      "legal_name": "모산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132024",
+      "legal_name": "가술리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132025",
+      "legal_name": "제동리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132026",
+      "legal_name": "우암리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132027",
+      "legal_name": "북부리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132028",
+      "legal_name": "유등리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812132000",
+      "dong_name": "대산면",
+      "legal_code": "4812132029",
+      "legal_name": "대방리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812151000",
+      "dong_name": "의창동",
+      "legal_code": "4812110100",
+      "legal_name": "북동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812151000",
+      "dong_name": "의창동",
+      "legal_code": "4812110200",
+      "legal_name": "중동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812151000",
+      "dong_name": "의창동",
+      "legal_code": "4812110300",
+      "legal_name": "서상동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812151000",
+      "dong_name": "의창동",
+      "legal_code": "4812110400",
+      "legal_name": "소답동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812151000",
+      "dong_name": "의창동",
+      "legal_code": "4812110500",
+      "legal_name": "도계동",
+      "valid_from": "2012-03-27",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812151000",
+      "dong_name": "의창동",
+      "legal_code": "4812110600",
+      "legal_name": "동정동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812151000",
+      "dong_name": "의창동",
+      "legal_code": "4812110700",
+      "legal_name": "소계동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812152000",
+      "dong_name": "팔룡동",
+      "legal_code": "4812111200",
+      "legal_name": "덕정동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812152000",
+      "dong_name": "팔룡동",
+      "legal_code": "4812111900",
+      "legal_name": "반계동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812152000",
+      "dong_name": "팔룡동",
+      "legal_code": "4812112000",
+      "legal_name": "사화동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812152000",
+      "dong_name": "팔룡동",
+      "legal_code": "4812112100",
+      "legal_name": "차용동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812152000",
+      "dong_name": "팔룡동",
+      "legal_code": "4812112200",
+      "legal_name": "내리동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812152000",
+      "dong_name": "팔룡동",
+      "legal_code": "4812112900",
+      "legal_name": "팔용동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812153000",
+      "dong_name": "명곡동",
+      "legal_code": "4812110500",
+      "legal_name": "도계동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812153000",
+      "dong_name": "명곡동",
+      "legal_code": "4812111400",
+      "legal_name": "서곡동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812153000",
+      "dong_name": "명곡동",
+      "legal_code": "4812111800",
+      "legal_name": "명곡동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812153000",
+      "dong_name": "명곡동",
+      "legal_code": "4812112400",
+      "legal_name": "명서동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812154000",
+      "dong_name": "봉림동",
+      "legal_code": "4812110800",
+      "legal_name": "용동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812154000",
+      "dong_name": "봉림동",
+      "legal_code": "4812111300",
+      "legal_name": "지귀동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812154000",
+      "dong_name": "봉림동",
+      "legal_code": "4812111600",
+      "legal_name": "봉림동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812154000",
+      "dong_name": "봉림동",
+      "legal_code": "4812111700",
+      "legal_name": "퇴촌동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812154000",
+      "dong_name": "봉림동",
+      "legal_code": "4812112500",
+      "legal_name": "사림동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812100000",
+      "dong_code": "4812154000",
+      "dong_name": "봉림동",
+      "legal_code": "4812112700",
+      "legal_name": "봉곡동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351000",
+      "dong_name": "반송동",
+      "legal_code": "4812311900",
+      "legal_name": "반송동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351000",
+      "dong_name": "반송동",
+      "legal_code": "4812312400",
+      "legal_name": "반지동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351000",
+      "dong_name": "반송동",
+      "legal_code": "4812312600",
+      "legal_name": "반림동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351000",
+      "dong_name": "반송동",
+      "legal_code": "4812314100",
+      "legal_name": "퇴촌동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351500",
+      "dong_name": "용지동",
+      "legal_code": "4812311900",
+      "legal_name": "반송동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351500",
+      "dong_name": "용지동",
+      "legal_code": "4812313400",
+      "legal_name": "용지동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351500",
+      "dong_name": "용지동",
+      "legal_code": "4812313500",
+      "legal_name": "용호동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812351500",
+      "dong_name": "용지동",
+      "legal_code": "4812313600",
+      "legal_name": "신월동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "dong_name": "중앙동",
+      "legal_code": "4812310400",
+      "legal_name": "외동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "dong_name": "중앙동",
+      "legal_code": "4812311100",
+      "legal_name": "내동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "dong_name": "중앙동",
+      "legal_code": "4812312500",
+      "legal_name": "중앙동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "dong_name": "중앙동",
+      "legal_code": "4812312700",
+      "legal_name": "상남동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "dong_name": "중앙동",
+      "legal_code": "4812313700",
+      "legal_name": "대원동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "dong_name": "중앙동",
+      "legal_code": "4812313800",
+      "legal_name": "두대동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "dong_name": "중앙동",
+      "legal_code": "4812313900",
+      "legal_name": "삼동동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812352000",
+      "dong_name": "중앙동",
+      "legal_code": "4812314000",
+      "legal_name": "덕정동",
+      "valid_from": "2021-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812353000",
+      "dong_name": "상남동",
+      "legal_code": "4812310300",
+      "legal_name": "가음정동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812353000",
+      "dong_name": "상남동",
+      "legal_code": "4812312700",
+      "legal_name": "상남동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812354000",
+      "dong_name": "사파동",
+      "legal_code": "4812310100",
+      "legal_name": "토월동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812354000",
+      "dong_name": "사파동",
+      "legal_code": "4812310200",
+      "legal_name": "사파정동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812354000",
+      "dong_name": "사파동",
+      "legal_code": "4812310500",
+      "legal_name": "대방동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812354000",
+      "dong_name": "사파동",
+      "legal_code": "4812310600",
+      "legal_name": "남산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812354000",
+      "dong_name": "사파동",
+      "legal_code": "4812313000",
+      "legal_name": "사파동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812355000",
+      "dong_name": "가음정동",
+      "legal_code": "4812310300",
+      "legal_name": "가음정동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812355000",
+      "dong_name": "가음정동",
+      "legal_code": "4812310500",
+      "legal_name": "대방동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812355000",
+      "dong_name": "가음정동",
+      "legal_code": "4812313100",
+      "legal_name": "가음동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812355000",
+      "dong_name": "가음정동",
+      "legal_code": "4812313300",
+      "legal_name": "남양동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812356000",
+      "dong_name": "성주동",
+      "legal_code": "4812310600",
+      "legal_name": "남산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812356000",
+      "dong_name": "성주동",
+      "legal_code": "4812310700",
+      "legal_name": "삼정자동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812356000",
+      "dong_name": "성주동",
+      "legal_code": "4812310800",
+      "legal_name": "천선동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812356000",
+      "dong_name": "성주동",
+      "legal_code": "4812310900",
+      "legal_name": "불모산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812356000",
+      "dong_name": "성주동",
+      "legal_code": "4812311000",
+      "legal_name": "안민동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812356000",
+      "dong_name": "성주동",
+      "legal_code": "4812312800",
+      "legal_name": "성주동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812311200",
+      "legal_name": "남지동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812311300",
+      "legal_name": "상복동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812311400",
+      "legal_name": "완암동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812311500",
+      "legal_name": "창곡동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812311600",
+      "legal_name": "월림동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812311700",
+      "legal_name": "적현동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812311800",
+      "legal_name": "양곡동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812312000",
+      "legal_name": "귀산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812312100",
+      "legal_name": "귀곡동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812312200",
+      "legal_name": "귀현동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812312300",
+      "legal_name": "신촌동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812312900",
+      "legal_name": "웅남동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812300000",
+      "dong_code": "4812357000",
+      "dong_name": "웅남동",
+      "legal_code": "4812313200",
+      "legal_name": "성산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531000",
+      "legal_name": "구산면",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531021",
+      "legal_name": "유산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531022",
+      "legal_name": "마전리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531023",
+      "legal_name": "석곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531024",
+      "legal_name": "수정리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531025",
+      "legal_name": "내포리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531026",
+      "legal_name": "옥계리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531027",
+      "legal_name": "반동리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531028",
+      "legal_name": "구복리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531029",
+      "legal_name": "심리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812531000",
+      "dong_name": "구산면",
+      "legal_code": "4812531030",
+      "legal_name": "난포리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532000",
+      "legal_name": "진동면",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532021",
+      "legal_name": "고현리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532022",
+      "legal_name": "신기리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532023",
+      "legal_name": "사동리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532024",
+      "legal_name": "진동리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532025",
+      "legal_name": "요장리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532026",
+      "legal_name": "다구리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532027",
+      "legal_name": "교동리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532028",
+      "legal_name": "인곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532029",
+      "legal_name": "태봉리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812532000",
+      "dong_name": "진동면",
+      "legal_code": "4812532030",
+      "legal_name": "동전리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533000",
+      "legal_name": "진북면",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533021",
+      "legal_name": "지산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533022",
+      "legal_name": "예곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533023",
+      "legal_name": "인곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533024",
+      "legal_name": "대평리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533025",
+      "legal_name": "이목리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533026",
+      "legal_name": "금산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533027",
+      "legal_name": "영학리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533028",
+      "legal_name": "부산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533029",
+      "legal_name": "덕곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533030",
+      "legal_name": "신촌리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533031",
+      "legal_name": "망곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533032",
+      "legal_name": "부평리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533033",
+      "legal_name": "추곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533034",
+      "legal_name": "대티리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812533000",
+      "dong_name": "진북면",
+      "legal_code": "4812533035",
+      "legal_name": "정현리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534000",
+      "legal_name": "진전면",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534021",
+      "legal_name": "율티리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534022",
+      "legal_name": "근곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534023",
+      "legal_name": "임곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534024",
+      "legal_name": "봉곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534025",
+      "legal_name": "곡안리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534026",
+      "legal_name": "동산리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534027",
+      "legal_name": "양촌리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534028",
+      "legal_name": "봉암리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534029",
+      "legal_name": "일암리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534030",
+      "legal_name": "오서리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534031",
+      "legal_name": "이명리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534032",
+      "legal_name": "창포리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534033",
+      "legal_name": "시락리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534034",
+      "legal_name": "평암리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534035",
+      "legal_name": "금암리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534036",
+      "legal_name": "고사리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812534000",
+      "dong_name": "진전면",
+      "legal_code": "4812534037",
+      "legal_name": "여양리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812551000",
+      "dong_name": "현동",
+      "legal_code": "4812511000",
+      "legal_name": "덕동동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812551000",
+      "dong_name": "현동",
+      "legal_code": "4812513600",
+      "legal_name": "예곡동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812551000",
+      "dong_name": "현동",
+      "legal_code": "4812513800",
+      "legal_name": "우산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812551000",
+      "dong_name": "현동",
+      "legal_code": "4812515900",
+      "legal_name": "현동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812552000",
+      "dong_name": "가포동",
+      "legal_code": "4812510100",
+      "legal_name": "가포동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812553000",
+      "dong_name": "월영동",
+      "legal_code": "4812510500",
+      "legal_name": "대내동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812553000",
+      "dong_name": "월영동",
+      "legal_code": "4812513400",
+      "legal_name": "월영동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812553000",
+      "dong_name": "월영동",
+      "legal_code": "4812515800",
+      "legal_name": "해운동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812510800",
+      "legal_name": "대외동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812510900",
+      "legal_name": "대창동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812511200",
+      "legal_name": "두월동1가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812511300",
+      "legal_name": "두월동2가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812511400",
+      "legal_name": "두월동3가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812511500",
+      "legal_name": "문화동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812512400",
+      "legal_name": "신창동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812512900",
+      "legal_name": "월남동1가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812513000",
+      "legal_name": "월남동2가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812513100",
+      "legal_name": "월남동3가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812513200",
+      "legal_name": "월남동4가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812513300",
+      "legal_name": "월남동5가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812513400",
+      "legal_name": "월영동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812513900",
+      "legal_name": "유록동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812515100",
+      "legal_name": "창포동1가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812515200",
+      "legal_name": "창포동2가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812515300",
+      "legal_name": "창포동3가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812515400",
+      "legal_name": "청계동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812515600",
+      "legal_name": "평화동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812515700",
+      "legal_name": "화영동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812554000",
+      "dong_name": "문화동",
+      "legal_code": "4812516000",
+      "legal_name": "홍문동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812510600",
+      "legal_name": "대성동1가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812510700",
+      "legal_name": "대성동2가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812511600",
+      "legal_name": "반월동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812512300",
+      "legal_name": "신월동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812512700",
+      "legal_name": "신흥동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812512800",
+      "legal_name": "완월동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812513500",
+      "legal_name": "월포동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812514100",
+      "legal_name": "장군동1가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812514200",
+      "legal_name": "장군동2가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812514300",
+      "legal_name": "장군동3가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812514700",
+      "legal_name": "중앙동1가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812514800",
+      "legal_name": "중앙동2가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812556500",
+      "dong_name": "반월중앙동",
+      "legal_code": "4812514900",
+      "legal_name": "중앙동3가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812557000",
+      "dong_name": "완월동",
+      "legal_code": "4812512800",
+      "legal_name": "완월동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812557000",
+      "dong_name": "완월동",
+      "legal_code": "4812514300",
+      "legal_name": "장군동3가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812557000",
+      "dong_name": "완월동",
+      "legal_code": "4812514400",
+      "legal_name": "장군동4가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812557000",
+      "dong_name": "완월동",
+      "legal_code": "4812514500",
+      "legal_name": "장군동5가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812557000",
+      "dong_name": "완월동",
+      "legal_code": "4812514900",
+      "legal_name": "중앙동3가",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812558000",
+      "dong_name": "자산동",
+      "legal_code": "4812510200",
+      "legal_name": "교방동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812558000",
+      "dong_name": "자산동",
+      "legal_code": "4812514000",
+      "legal_name": "자산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812561000",
+      "dong_name": "교방동",
+      "legal_code": "4812510200",
+      "legal_name": "교방동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812561000",
+      "dong_name": "교방동",
+      "legal_code": "4812510300",
+      "legal_name": "교원동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812561000",
+      "dong_name": "교방동",
+      "legal_code": "4812511900",
+      "legal_name": "상남동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812510400",
+      "legal_name": "남성동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812511100",
+      "legal_name": "동성동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812511700",
+      "legal_name": "부림동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812512000",
+      "legal_name": "서성동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812512100",
+      "legal_name": "성호동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812512200",
+      "legal_name": "수성동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812512500",
+      "legal_name": "신포동1가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812512600",
+      "legal_name": "신포동2가",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812513700",
+      "legal_name": "오동동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812514600",
+      "legal_name": "중성동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812515000",
+      "legal_name": "창동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812563000",
+      "dong_name": "오동동",
+      "legal_code": "4812515500",
+      "legal_name": "추산동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812564000",
+      "dong_name": "합포동",
+      "legal_code": "4812511800",
+      "legal_name": "산호동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812564000",
+      "dong_name": "합포동",
+      "legal_code": "4812511900",
+      "legal_name": "상남동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812500000",
+      "dong_code": "4812565000",
+      "dong_name": "산호동",
+      "legal_code": "4812511800",
+      "legal_name": "산호동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725000",
+      "legal_name": "내서읍",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725021",
+      "legal_name": "안성리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725022",
+      "legal_name": "평성리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725023",
+      "legal_name": "호계리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725024",
+      "legal_name": "용담리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725025",
+      "legal_name": "중리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725026",
+      "legal_name": "상곡리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725027",
+      "legal_name": "원계리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725028",
+      "legal_name": "삼계리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725029",
+      "legal_name": "신감리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812725000",
+      "dong_name": "내서읍",
+      "legal_code": "4812725030",
+      "legal_name": "감천리",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812751000",
+      "dong_name": "회원1동",
+      "legal_code": "4812710400",
+      "legal_name": "석전동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812751000",
+      "dong_name": "회원1동",
+      "legal_code": "4812710800",
+      "legal_name": "회원동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812752000",
+      "dong_name": "회원2동",
+      "legal_code": "4812710800",
+      "legal_name": "회원동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812754500",
+      "dong_name": "석전동",
+      "legal_code": "4812710400",
+      "legal_name": "석전동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812754500",
+      "dong_name": "석전동",
+      "legal_code": "4812710600",
+      "legal_name": "합성동",
+      "valid_from": "2017-01-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812755000",
+      "dong_name": "회성동",
+      "legal_code": "4812710200",
+      "legal_name": "두척동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812755000",
+      "dong_name": "회성동",
+      "legal_code": "4812710700",
+      "legal_name": "회성동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812756000",
+      "dong_name": "양덕1동",
+      "legal_code": "4812710500",
+      "legal_name": "양덕동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812757000",
+      "dong_name": "양덕2동",
+      "legal_code": "4812710300",
+      "legal_name": "봉암동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812757000",
+      "dong_name": "양덕2동",
+      "legal_code": "4812710500",
+      "legal_name": "양덕동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812758000",
+      "dong_name": "합성1동",
+      "legal_code": "4812710600",
+      "legal_name": "합성동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812759000",
+      "dong_name": "합성2동",
+      "legal_code": "4812710600",
+      "legal_name": "합성동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812760000",
+      "dong_name": "구암1동",
+      "legal_code": "4812710100",
+      "legal_name": "구암동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812761000",
+      "dong_name": "구암2동",
+      "legal_code": "4812710100",
+      "legal_name": "구암동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812762000",
+      "dong_name": "봉암동",
+      "legal_code": "4812710300",
+      "legal_name": "봉암동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812700000",
+      "dong_code": "4812762000",
+      "dong_name": "봉암동",
+      "legal_code": "4812710500",
+      "legal_name": "양덕동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910100",
+      "legal_name": "동상동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910200",
+      "legal_name": "도천동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910300",
+      "legal_name": "도만동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910400",
+      "legal_name": "신흥동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910500",
+      "legal_name": "현동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910600",
+      "legal_name": "비봉동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910700",
+      "legal_name": "태평동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910800",
+      "legal_name": "충의동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812910900",
+      "legal_name": "무송동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911000",
+      "legal_name": "인의동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911100",
+      "legal_name": "숭인동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911200",
+      "legal_name": "대영동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911300",
+      "legal_name": "남빈동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911400",
+      "legal_name": "앵곡동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911500",
+      "legal_name": "제황산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911600",
+      "legal_name": "속천동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911700",
+      "legal_name": "대죽동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911800",
+      "legal_name": "안곡동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812911900",
+      "legal_name": "수송동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912000",
+      "legal_name": "회현동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912100",
+      "legal_name": "익선동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912200",
+      "legal_name": "창선동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912300",
+      "legal_name": "대천동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912400",
+      "legal_name": "광화동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912500",
+      "legal_name": "통신동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912600",
+      "legal_name": "중앙동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912700",
+      "legal_name": "부흥동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912800",
+      "legal_name": "중평동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812912900",
+      "legal_name": "근화동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812913000",
+      "legal_name": "송죽동",
+      "valid_from": "2020-01-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812913100",
+      "legal_name": "화천동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812913200",
+      "legal_name": "송학동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812913300",
+      "legal_name": "대흥동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812913400",
+      "legal_name": "평안동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812913500",
+      "legal_name": "충무동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "dong_name": "충무동",
+      "legal_code": "4812913600",
+      "legal_name": "인사동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812954000",
+      "dong_name": "여좌동",
+      "legal_code": "4812910500",
+      "legal_name": "현동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812954000",
+      "dong_name": "여좌동",
+      "legal_code": "4812913500",
+      "legal_name": "충무동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812954000",
+      "dong_name": "여좌동",
+      "legal_code": "4812913700",
+      "legal_name": "여좌동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812954000",
+      "dong_name": "여좌동",
+      "legal_code": "4812913800",
+      "legal_name": "태백동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812955000",
+      "dong_name": "태백동",
+      "legal_code": "4812913700",
+      "legal_name": "여좌동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812955000",
+      "dong_name": "태백동",
+      "legal_code": "4812913800",
+      "legal_name": "태백동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812955000",
+      "dong_name": "태백동",
+      "legal_code": "4812913900",
+      "legal_name": "경화동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812956000",
+      "dong_name": "경화동",
+      "legal_code": "4812913800",
+      "legal_name": "태백동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812956000",
+      "dong_name": "경화동",
+      "legal_code": "4812913900",
+      "legal_name": "경화동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812957000",
+      "dong_name": "병암동",
+      "legal_code": "4812913900",
+      "legal_name": "경화동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812957000",
+      "dong_name": "병암동",
+      "legal_code": "4812914000",
+      "legal_name": "석동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812957000",
+      "dong_name": "병암동",
+      "legal_code": "4812914100",
+      "legal_name": "이동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812958000",
+      "dong_name": "석동",
+      "legal_code": "4812914000",
+      "legal_name": "석동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812958000",
+      "dong_name": "석동",
+      "legal_code": "4812914100",
+      "legal_name": "이동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812959000",
+      "dong_name": "이동",
+      "legal_code": "4812914000",
+      "legal_name": "석동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812959000",
+      "dong_name": "이동",
+      "legal_code": "4812914100",
+      "legal_name": "이동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812959000",
+      "dong_name": "이동",
+      "legal_code": "4812914200",
+      "legal_name": "자은동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812959000",
+      "dong_name": "이동",
+      "legal_code": "4812914300",
+      "legal_name": "덕산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812960000",
+      "dong_name": "자은동",
+      "legal_code": "4812914200",
+      "legal_name": "자은동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812960000",
+      "dong_name": "자은동",
+      "legal_code": "4812914300",
+      "legal_name": "덕산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812961000",
+      "dong_name": "덕산동",
+      "legal_code": "4812914200",
+      "legal_name": "자은동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812961000",
+      "dong_name": "덕산동",
+      "legal_code": "4812914300",
+      "legal_name": "덕산동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812961000",
+      "dong_name": "덕산동",
+      "legal_code": "4812914400",
+      "legal_name": "풍호동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812962000",
+      "dong_name": "풍호동",
+      "legal_code": "4812914400",
+      "legal_name": "풍호동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812962000",
+      "dong_name": "풍호동",
+      "legal_code": "4812914500",
+      "legal_name": "장천동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812962000",
+      "dong_name": "풍호동",
+      "legal_code": "4812914600",
+      "legal_name": "행암동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812962000",
+      "dong_name": "풍호동",
+      "legal_code": "4812915600",
+      "legal_name": "원포동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812914700",
+      "legal_name": "북부동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812914800",
+      "legal_name": "성내동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812914900",
+      "legal_name": "서중동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812915000",
+      "legal_name": "남문동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812915100",
+      "legal_name": "제덕동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812915200",
+      "legal_name": "수도동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812915300",
+      "legal_name": "연도동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812915400",
+      "legal_name": "명동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812915500",
+      "legal_name": "죽곡동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812963000",
+      "dong_name": "웅천동",
+      "legal_code": "4812915600",
+      "legal_name": "원포동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": true
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812964000",
+      "dong_name": "웅동1동",
+      "legal_code": "4812915700",
+      "legal_name": "남양동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812964000",
+      "dong_name": "웅동1동",
+      "legal_code": "4812915800",
+      "legal_name": "마천동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812964000",
+      "dong_name": "웅동1동",
+      "legal_code": "4812915900",
+      "legal_name": "소사동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812964000",
+      "dong_name": "웅동1동",
+      "legal_code": "4812916000",
+      "legal_name": "대장동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812964000",
+      "dong_name": "웅동1동",
+      "legal_code": "4812916100",
+      "legal_name": "두동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812965000",
+      "dong_name": "웅동2동",
+      "legal_code": "4812916200",
+      "legal_name": "청안동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812965000",
+      "dong_name": "웅동2동",
+      "legal_code": "4812916300",
+      "legal_name": "안골동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812965000",
+      "dong_name": "웅동2동",
+      "legal_code": "4812916400",
+      "legal_name": "용원동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    },
+    {
+      "district_code": "4812900000",
+      "dong_code": "4812965000",
+      "dong_name": "웅동2동",
+      "legal_code": "4812916500",
+      "legal_name": "가주동",
+      "valid_from": "2010-07-01",
+      "multiple_dongs": false
+    }
+  ]
+}

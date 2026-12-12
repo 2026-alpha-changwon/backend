@@ -1,0 +1,105 @@
+{
+  "code_system": "MOIS_ADMIN_DONG",
+  "sources": [
+    {
+      "source": "전국건강증진센터표준데이터",
+      "source_url": "https://www.data.go.kr/data/15021137/standard.do",
+      "sha256": "f8d5e193d7650ef76e04d0e0134ce4103285c7c4dd7412ddcef4ea576d9836b6",
+      "hash_scope": "공공데이터포털 JSON 원본에서 창원시가 포함된 행을 원본 순서와 필드 순서로 추출한 UTF-8 JSON 배열",
+      "checked_on": "2026-12-13"
+    },
+    {
+      "source": "성산노인종합복지관 찾아오시는길",
+      "source_url": "https://ssswc.cwwf.or.kr/sub/location_01.php",
+      "sha256": "ab89e3534a885b133b7edc3548e69068b30f61711bc05653a76dd326e859ba32",
+      "hash_scope": "원본 파일",
+      "checked_on": "2026-12-13"
+    },
+    {
+      "source": "성산노인종합복지관 이용안내",
+      "source_url": "https://ssswc.cwwf.or.kr/sub/guide_01.php",
+      "sha256": "eedb7015f90b0c2090d7163326de8d90bab5edfa18eb7cdcc5e45a3b732f8c64",
+      "hash_scope": "원본 파일",
+      "checked_on": "2026-12-13"
+    },
+    {
+      "source": "창원시 성산구 2026년도 주요 업무계획",
+      "source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf",
+      "sha256": "b0daf15755b911fe0705b2e0d1263322c94fe698ed669f72d9e714197e2ae5ad",
+      "hash_scope": "원본 파일",
+      "checked_on": "2026-12-13"
+    }
+  ],
+  "items": [
+    {
+      "source_row": 1,
+      "facility_id": "HC-202605-4812900000",
+      "district_code": "4812900000",
+      "dong_code": "4812953000",
+      "name": "진해정신건강복지센터",
+      "type": "정신건강복지센터",
+      "road_address": "경상남도 창원시 진해구 중원동로 62",
+      "latitude": 35.14989059,
+      "longitude": 128.6619377,
+      "phone": "055-225-6393",
+      "opening_hours": "09:00~18:00 운영, 토, 일, 공휴일 휴무",
+      "coordinate_status": "MATCHED",
+      "source": "전국건강증진센터표준데이터",
+      "source_url": "https://www.data.go.kr/data/15021137/standard.do",
+      "reference_date": "2026-05-28"
+    },
+    {
+      "source_row": 2,
+      "facility_id": "HC-202605-4812500000",
+      "district_code": "4812500000",
+      "dong_code": "4812553000",
+      "name": "마산정신건강복지센터",
+      "type": "정신건강복지센터",
+      "road_address": "경상남도 창원시 마산합포구 월영동북로 15",
+      "latitude": 35.18239851,
+      "longitude": 128.562859,
+      "phone": "055-225-6032",
+      "opening_hours": "09:00~18:00 운영, 토, 일, 공휴일 휴무",
+      "coordinate_status": "MATCHED",
+      "source": "전국건강증진센터표준데이터",
+      "source_url": "https://www.data.go.kr/data/15021137/standard.do",
+      "reference_date": "2026-05-28"
+    },
+    {
+      "source_row": 3,
+      "facility_id": "HC-202605-4812300000",
+      "district_code": "4812300000",
+      "dong_code": "4812351500",
+      "name": "창원정신건강복지센터",
+      "type": "정신건강복지센터",
+      "road_address": "경상남도 창원시 성산구 중앙대로 162번안길 8",
+      "latitude": 35.227932,
+      "longitude": 128.685596,
+      "phone": "055-225-5764",
+      "opening_hours": "09:00~18:00 운영, 토, 일, 공휴일 휴무",
+      "coordinate_status": "MATCHED",
+      "source": "전국건강증진센터표준데이터",
+      "source_url": "https://www.data.go.kr/data/15021137/standard.do",
+      "reference_date": "2026-05-28"
+    },
+    {
+      "source_row": 4,
+      "facility_id": "WC-SEONGSAN",
+      "district_code": "4812300000",
+      "dong_code": "4812354000",
+      "name": "성산노인종합복지관",
+      "type": "노인복지관",
+      "road_address": "경상남도 창원시 성산구 창이대로 781",
+      "latitude": 35.216904,
+      "longitude": 128.705203,
+      "phone": "055-714-9178",
+      "opening_hours": "월요일부터 토요일 09:00~17:00 운영, 일요일과 법정공휴일 휴관",
+      "coordinate_status": "MATCHED",
+      "reference_date": "2026-12-13",
+      "source": "성산노인종합복지관 찾아오시는길 및 이용안내 확인일 기준",
+      "source_url": "https://ssswc.cwwf.or.kr/sub/location_01.php",
+      "opening_hours_source_url": "https://ssswc.cwwf.or.kr/sub/guide_01.php",
+      "dong_source_url": "https://www.changwon.go.kr/cwportal/_res/gu/data/pdf/p11641_img01_2026.pdf#page=311"
+    }
+  ]
+}

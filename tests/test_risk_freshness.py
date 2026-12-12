@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
+from data.risk_weather import refresh_weather
 from service.client_service import risk_snapshot_is_stale
 from service.risk_inputs import can_reuse_result, external_sources
 
@@ -88,6 +89,45 @@ class RiskFreshnessTests(unittest.TestCase):
                                       stale=False, cache_files=cache_files)
                 self.assertEqual(self.weather_source(observed_at, region_id).value, active.value)
                 self.assert_freshness(calculated_at, observed_at, [active.snapshot], region_id=region_id, stale=True)
+
+    def test_weather_refresh_keeps_version_and_evidence_but_not_failed_or_remapped_inputs(self):
+        now = datetime(2026, 12, 13, 1, tzinfo=timezone.utc)
+        later = now + timedelta(minutes=5)
+        region = uuid4()
+        other = uuid4()
+        ttl = timedelta(minutes=10)
+        with TemporaryDirectory() as directory, patch("data.risk_weather._fetch_warnings") as fetch, \
+                patch("data.risk_weather.parse_warnings", return_value=[]) as parse, \
+                patch("service.risk_inputs.get_settings", return_value=SimpleNamespace(cache_dir=Path(directory))):
+            folder = Path(directory)
+            fetch.return_value = (b"first", "", now)
+            refresh_weather(folder, [region], ttl)
+            first = self.weather_source(now, region).snapshot
+            preserved = json.dumps(first)
+            fetch.return_value = (b"second", "", later)
+            refresh_weather(folder, [region], ttl)
+            second = self.weather_source(later, region).snapshot
+            self.assertNotEqual(first["dataset"]["source_sha256"], second["dataset"]["source_sha256"])
+            self.assertEqual(first["dataset"]["dataset_version"], second["dataset"]["dataset_version"])
+            self.assert_freshness(now, now + ttl, [first], region_id=region, stale=False)
+            self.assertEqual(json.dumps(first), preserved)
+            self.assert_freshness(now, later + ttl, [first], region_id=region, stale=True)
+            refresh_weather(folder, [region, other], ttl)
+            self.assert_freshness(now, later, [first], region_id=region, stale=True)
+            parse.side_effect = ValueError("수집 실패")
+            with self.assertRaises(ValueError):
+                refresh_weather(folder, [region, other], ttl)
+            self.assertIsNone(self.weather_source(later, region))
+
+    def test_environment_refresh_keeps_only_same_version(self):
+        now = datetime(2026, 12, 13, 1, tzinfo=timezone.utc)
+        previous = {"field": "nearest_distance_m", "status": "KNOWN", "nearest": None,
+                    "dataset": {"dataset_version": "v1", "last_success_at": "2026-12-12T10:00:00Z"}}
+        row = {"as_of_at": now, "previous_as_of_at": now, "previous_external_inputs": [previous],
+               "last_success_at": None}
+        meta = {"dataset_version": "v1", "last_success_at": now.isoformat()}
+        self.assertTrue(can_reuse_result(row, [previous | {"dataset": meta}]))
+        self.assertFalse(can_reuse_result(row, [previous | {"dataset": meta | {"dataset_version": "v2"}}]))
 
     def assert_freshness(
         self, previous, observed, previous_sources, *, region_id=None, last_success_at=None, stale, cache_files=None,

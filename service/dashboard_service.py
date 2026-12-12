@@ -1,5 +1,6 @@
 """R04 담당자의 대상자와 주간 업무를 같은 DB 스냅샷에서 집계합니다."""
 
+from datetime import date, datetime
 from uuid import UUID
 
 from psycopg import Connection
@@ -36,6 +37,12 @@ FROM visible_clients c
 """
 
 
+def assignment_rows(connection: Connection, user_id: UUID, queried_at: datetime, week_start: date | None = None):
+    """대시보드와 지역 현황에서 동일한 현재 배정 및 위험점수 입력을 읽습니다."""
+    params = {"user_id": user_id, "unchecked_week_start": week_start, "queried_at": queried_at}
+    return connection.execute(_DASHBOARD_ROWS, params).fetchall()
+
+
 def get_dashboard(connection: Connection, user_id: UUID, query: DashboardQuery) -> DashboardData:
     context = connection.execute(
         "SELECT organization_id, transaction_timestamp() AS queried_at FROM users WHERE id = %s AND is_active",
@@ -45,8 +52,7 @@ def get_dashboard(connection: Connection, user_id: UUID, query: DashboardQuery) 
         raise ApiError("AUTH_REQUIRED", "로그인이 필요합니다.", status_code=401)
 
     queried_at = context["queried_at"]
-    params = {"user_id": user_id, "unchecked_week_start": query.week_start, "queried_at": queried_at}
-    clients = connection.execute(_DASHBOARD_ROWS, params).fetchall()
+    clients = assignment_rows(connection, user_id, queried_at, query.week_start)
     risk_counts = dict.fromkeys(("LOW", "MEDIUM", "HIGH", "UNKNOWN"), 0)
     cache_files: RiskCacheFiles = {}
     for client in clients:

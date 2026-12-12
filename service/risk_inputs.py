@@ -54,6 +54,26 @@ def _with_location_evidence(row: dict[str, Any], source: CachedRiskSource) -> Ca
     return replace(source, evidence_text=evidence, snapshot={**source.snapshot, "client_location": provenance})
 
 
+def _comparison_input(item: dict[str, Any]) -> dict[str, Any]:
+    """현재 캐시의 유효성은 로더에서 확인합니다. 계산 당시 원본은 수정하지 않습니다."""
+    if item.get("status") != "KNOWN" or item.get("field") not in {"weather_alerts", "nearest_distance_m"}:
+        return item
+    result = item.copy()
+    for key in ("dataset", "mapping_dataset"):
+        metadata = item.get(key)
+        if not isinstance(metadata, dict) or not metadata.get("dataset_version"):
+            continue
+        meta = metadata.copy()
+        meta.pop("last_success_at", None)
+        meta.pop("fetched_at", None)
+        if key == "dataset" and item["field"] == "weather_alerts":
+            meta.pop("source_sha256", None)
+            if isinstance(meta.get("coverage"), dict):
+                meta["coverage"] = {k: v for k, v in meta["coverage"].items() if k not in ("valid_from", "valid_to")}
+        result[key] = meta
+    return result
+
+
 def can_reuse_result(row: dict[str, Any], external_inputs: list[dict[str, Any]]) -> bool:
     previous_at = row["previous_as_of_at"]
     as_of_at = row["as_of_at"]
@@ -61,7 +81,9 @@ def can_reuse_result(row: dict[str, Any], external_inputs: list[dict[str, Any]])
         previous_at is None
         or previous_at > as_of_at
         or previous_at.astimezone(_SEOUL).date() != as_of_at.astimezone(_SEOUL).date()
-        or row["previous_external_inputs"] != external_inputs
+        or row["previous_external_inputs"] is None
+        or [_comparison_input(item) for item in row["previous_external_inputs"]]
+        != [_comparison_input(item) for item in external_inputs]
     ):
         return False
     last_success = row["last_success_at"]
