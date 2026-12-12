@@ -368,9 +368,11 @@ R03의 세 조회 경로는 라즈베리파이 API에서 기존 `changwon_dev`�
 
 `guidance`는 신청 방식, 신청 시점 안내 문구, 필요 서류, 대리신청 여부와 조건, 저장된 출처와 검토일을 반환합니다. 신청 시점 자료가 없으면 `application_start_rule`은 `null`입니다. 현재 확인할 자료가 부족한 후보는 `INCOMPLETE`로 표시하고 근거와 미확인 조건을 제공합니다. 현재 안내 기준을 적용한 조회 미리보기에는 `screened_at: null`과 한국시간 기준 `evaluated_on`, `age`가 있습니다. 저장 판정의 입력, 안내 버전, 만 나이가 달라지면 `screening.stale`을 `true`로 표시하고 현재 미리보기를 `current_screening`에 제공합니다. 제도의 최종 자격은 관련 기관에서 판단합니다.
 
-노인맞춤돌봄서비스 안내 버전 `CARE-2026-02`는 평가일의 만 65세 기준을 확인합니다. 수급 유형, 중복 서비스 여부, 선정 조사 결과는 미확인 조건으로 제공합니다. [정부24 노인맞춤돌봄서비스 신청](https://www.gov.kr/portal/service/serviceInfo/SSE000000050) [보건복지부 노인맞춤돌봄서비스](https://www.mohw.go.kr/menu.es?mid=a10712010400)
+노인맞춤돌봄서비스는 평가일의 만 65세 기준을 확인합니다. 같은 대상자의 기관 확인 기초연금 수급은 수급 유형 항목의 근거로 사용하며, 돌봄 필요와 선정 조사, 중복 서비스 여부는 별도로 확인합니다. `jurisdiction`에는 확인한 주소지 관할 행정동을 제공합니다. 같은 법정동이 여러 행정동과 대응하면 `AMBIGUOUS`로 표시합니다. [보건복지부 노인맞춤돌봄서비스](https://www.mohw.go.kr/menu.es?mid=a10712010400)
 
-지원 행동은 `DISCOVERED`, `GUIDED`, `DOCUMENTS_PREPARED`, `APPLICATION_ASSISTED`, `APPLIED`, `DEFERRED`, `RESUMED`입니다. 진행 이후에 안내를 다시 기록하면 현재 지원 단계는 유지됩니다. `DEFERRED`는 사유가 필요하며 `RESUMED`는 보류 직전 상태로 복귀합니다. `RECEIPT_VERIFIED`는 `receipt_status`에 `CONFIRMED` 또는 `NOT_RECEIVING`, `receipt_evidence`에 근거, `receipt_verified_at`에 시간대를 포함한 확인 일시를 받습니다. 수급 상태와 지원 상태는 각각 유지합니다.
+기초연금의 `application_timing`에는 만 65세에 도달하는 달, 그 전달의 첫 신청 가능일, 다음 달 도달 여부, 신청 가능 시점의 개시 여부가 있습니다. `precheck_status`에서 수급 중(`RECEIVING`), 보류(`ON_HOLD`), 추가 확인 필요(`CHECK_REQUIRED`)를 표시합니다. `income_standard_year`는 만 65세 도달 연도 또는 이미 도달한 대상자의 평가 연도입니다. 해당 연도의 공식 소득 기준이 없으면 `STANDARD_UNAVAILABLE`, 배우자 여부나 소득인정액 자료가 없으면 추가 확인으로 둡니다. [국민연금공단 기초연금 안내](https://nps.or.kr/pbcpgdnc/mainbiz/getOHAG0059M0.do) [2026년 선정기준액 안내](https://m.korea.kr/briefing/pressReleaseView.do?newsId=156737807)
+
+지원 행동은 `DISCOVERED`, `GUIDED`, `DOCUMENTS_PREPARED`, `APPLICATION_ASSISTED`, `APPLIED`, `DEFERRED`, `RESUMED`입니다. 진행 이후에 안내를 다시 기록하면 현재 지원 단계는 유지됩니다. `DEFERRED`는 사유가 필요하며 `RESUMED`는 보류 직전 상태로 복귀합니다. `RECEIPT_VERIFIED`는 `receipt_status`에 `CONFIRMED` 또는 `NOT_RECEIVING`, `receipt_evidence`에 근거, `receipt_verified_at`에 시간대를 포함한 확인 일시를 받습니다. 수급 상태와 지원 상태는 각각 유지합니다. 이미 `CONFIRMED`인 수급을 일반 확인으로 `NOT_RECEIVING`으로 바꾸면 `409 BENEFIT_RECEIPT_CORRECTION_REQUIRED`입니다. 정정할 때는 `RECEIPT_CORRECTED`, `receipt_status: NOT_RECEIVING`, `reason`, `receipt_evidence`, `receipt_verified_at`과 현재 `expected_version`을 보냅니다. 이력에 이전 및 이후 상태와 확인자, 근거를 남깁니다.
 
 응답에는 갱신 상태, 버전, `action_record`, 현재 `screening`이 있습니다. 첫 지원 행동이거나 기존 판정이 없거나 오래되면 같은 거래에서 현재 후보 확인 결과도 저장합니다. 같은 입력의 재전송에는 `request_key`를 유지합니다. 입력을 바꿔 같은 키를 쓰거나 버전이 일치하지 않으면 `409`입니다.
 
@@ -403,7 +405,9 @@ R03의 세 조회 경로는 라즈베리파이 API에서 기존 `changwon_dev`�
 
 주간, 권한 있는 담당자/지역 범위로 방문, 전화, 위기, 혜택 발굴, 신청지원, 연계 요청/완료, 미조치 사유를 조회한다. 집계 기간, 기준시각, 분자/분모, 확인율, 연계율, 접수 소요시간, 근거 기록이 필요하다. 인쇄는 프론트에서 구성하며 별도 보고서 파일 생성은 필수가 아니다.
 
-주간 확인율은 시작 시점 점수 상위 20% 집합을 분모로 고정하고 주간 성공 확인한 고유 대상자를 분자로 계산한다. 상위 20%와 HIGH 등급은 별개다. 동률, 인원 반올림, 배정 변경, 결측 제외 기준은 분석 담당자와 확정한다.
+`GET /reports/weekly?week_start=YYYY-MM-DD`는 현재 담당자와 기관의 주간 확인율을 조회합니다. `week_start`에는 한국 날짜 기준 월요일을 보냅니다. 월요일 0시에 유효한 배정과 원자료로 점수를 다시 계산해 주초 명단을 고정합니다. 유효 점수 인원의 20%를 올림합니다. 동점이면 직전 성공 없음, 오래된 성공일의 한국 날짜, 대상자 ID 오름차순으로 선정합니다. 미산정과 원자료 만료는 `exclusion_counts`에 표시합니다.
+
+`denominator`는 고정한 상위 20% 인원, `numerator`는 같은 주 월요일 0시부터 다음 월요일 0시 전까지 성공한 명단의 고유 인원입니다. 담당 인계 뒤의 성공도 포함합니다. `rate_percent`는 0에서 100 사이의 백분율입니다. `NO_BASELINE`은 기준 명단이 없는 경우이며 분자, 분모, 비율이 모두 `null`입니다. `NO_ELIGIBLE_MEMBERS`는 기준 명단의 분모가 0인 경우이며 분자와 분모는 0, 비율은 `null`입니다. 주초 이후 조회로 이전 명단을 생성하지 않습니다.
 
 방문, 전화는 성공 확인 기록 건수, 혜택 발굴은 담당자가 처음 확인한 대상자, 혜택 조합 수, 신청지원은 주간 지원한 고유 대상자, 혜택 조합 수로 제안한다. 후보 자동 생성만으로 발굴 건수를 올리지 않는다. 연계 요청은 주간 생성, 완료는 주간 완료 건수다. 완료율은 해당 주간 요청 중 조회시점까지 완료된 비율로 제안하며 분모와 시각을 제공한다. 접수 소요시간은 요청→접수 시간이고 미접수 건수는 별도로 표시한다. 분모가 없으면 비율을 0으로 단정하지 않는다. 이동시간, 보고시간 감소는 측정 자료가 없으면 미측정이다.
 

@@ -17,6 +17,10 @@ def get_write_connection() -> Iterator[psycopg.Connection]:
     yield from _transaction("SET TRANSACTION ISOLATION LEVEL READ COMMITTED READ WRITE")
 
 
+def get_snapshot_write_connection() -> Iterator[psycopg.Connection]:
+    yield from _transaction("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ WRITE")
+
+
 def _transaction(transaction_mode: str) -> Iterator[psycopg.Connection]:
     database_url = get_settings().database_url
     if not database_url:

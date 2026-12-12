@@ -187,6 +187,7 @@ WITH events AS (
                WHEN 'DISCOVERED' THEN '혜택 발굴' WHEN 'GUIDED' THEN '안내'
                WHEN 'DOCUMENTS_PREPARED' THEN '서류 준비' WHEN 'APPLICATION_ASSISTED' THEN '신청 지원'
                WHEN 'APPLIED' THEN '신청 완료' WHEN 'RECEIPT_VERIFIED' THEN '수급 확인'
+               WHEN 'RECEIPT_CORRECTED' THEN '수급 정정'
                WHEN 'DEFERRED' THEN '보류' ELSE '보류 해제' END,
            jsonb_build_object(
                'client_benefit_id', client_benefit.id, 'benefit_id', benefit.id,

@@ -94,11 +94,7 @@ def recalculate_risk(
         (run_id, row["as_of_at"], client_id, row["input_version"]),
     )
     try:
-        result = calculate_risk(
-            row["as_of_at"], _risk_inputs(row, sources),
-            {factor["code"]: Decimal(factor["weight"]) for factor in row["model_factors"]},
-            row["normalization_rules"], row["grade_boundaries"],
-        )
+        result = calculate_risk_for_row(row, sources)
     except RiskConfigurationError:
         logger.warning("게시된 위험점수 산식의 설정을 사용할 수 없습니다. model_id=%s", row["model_id"])
         _finish_run(connection, row, run_id, "FAILED", "RISK_MODEL_INVALID")
@@ -115,6 +111,22 @@ def recalculate_risk(
     except (DataError, IntegrityError) as error:
         logger.error("위험점수 결과를 저장할 수 없습니다. error_type=%s", type(error).__name__)
         _finish_run(connection, row, run_id, "FAILED", "RISK_CALCULATION_FAILED")
+
+
+def calculate_risk_for_row(
+    row: dict[str, Any], sources: dict[str, CachedRiskSource], *, require_known_at: datetime | None = None,
+) -> RiskCalculation:
+    inputs = _risk_inputs(row, sources)
+    if require_known_at is not None:
+        for field, item in inputs.items():
+            if item.reference_at is not None and item.reference_at > require_known_at:
+                inputs[field] = RiskInput(None, "UNAVAILABLE", item.source_label, item.source_url,
+                                          missing_reason="기준시각 이후 확인한 자료입니다.")
+    return calculate_risk(
+        row["as_of_at"], inputs,
+        {factor["code"]: Decimal(factor["weight"]) for factor in row["model_factors"]},
+        row["normalization_rules"], row["grade_boundaries"],
+    )
 
 
 def _risk_inputs(row: dict[str, Any], sources: dict[str, CachedRiskSource]) -> dict[str, RiskInput]:

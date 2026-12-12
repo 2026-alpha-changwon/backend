@@ -14,6 +14,10 @@ SupportStatus = Literal[
     "APPLICATION_ASSISTED", "APPLIED", "DEFERRED",
 ]
 ReceiptStatus = Literal["UNKNOWN", "CONFIRMED", "NOT_RECEIVING"]
+BenefitAction = Literal[
+    "DISCOVERED", "GUIDED", "DOCUMENTS_PREPARED", "APPLICATION_ASSISTED",
+    "APPLIED", "RECEIPT_VERIFIED", "RECEIPT_CORRECTED", "DEFERRED", "RESUMED",
+]
 ReferralStatus = Literal["REQUESTED", "IN_PROGRESS", "COMPLETED", "REJECTED"]
 HistoryEventType = Literal[
     "CONTACT", "BENEFIT", "REFERRAL_REQUEST", "REFERRAL_STATUS_CHANGE",
@@ -201,10 +205,7 @@ class BenefitHistoryDetail(BaseModel):
     benefit_name: str
     benefit_version_id: UUID
     contact_id: UUID | None
-    action: Literal[
-        "DISCOVERED", "GUIDED", "DOCUMENTS_PREPARED", "APPLICATION_ASSISTED",
-        "APPLIED", "RECEIPT_VERIFIED", "DEFERRED", "RESUMED",
-    ]
+    action: BenefitAction
     before_state: BenefitState
     after_state: BenefitState
     reason: str | None

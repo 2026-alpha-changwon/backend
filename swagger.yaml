@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: 먼저가요 창원 API
   version: 0.2.0
-  description: R03 대상자, R04 대시보드, R05 주간 추천과 일정, R06 위험점수, R07 현장 기록, R08 복지혜택, R09 기관연계 API를 설명합니다. 공통 JSON 응답은 data와 error를 포함합니다. 성공 시 error는 null이고 실패 시 data는 null입니다.
+  description: R03 대상자, R04 대시보드, R05 주간 추천과 일정, R06 위험점수, R07 현장 기록, R08 복지혜택, R09 기관연계, R11 주간 확인율 API를 설명합니다. 공통 JSON 응답은 data와 error를 포함합니다. 성공 시 error는 null이고 실패 시 data는 null입니다.
     204는 본문 없이 반환합니다. 개인 자료는 가상이며 R03의 data_mode는 DEMO입니다. DEV_USER_ID를 설정한 개발 서버에서는 쿠키 없이 해당 담당자의 배정 범위로 업무 자료를 조회합니다. CONTACT_WRITE_DEV_USER_ID를 설정하면 쿠키 없이 업무 데이터를 저장합니다.
     DEV_REFERRAL_PROCESSOR_ID를 설정하면 개발 수신 계정으로 기관연계 받은함 조회와 결과 등록을 처리합니다.
     DEV_USER_ID가 비어 있으면 세션 쿠키의 해시·만료·폐기·계정 활성 상태를 검사합니다.
@@ -27,6 +27,8 @@ tags:
   description: R08 복지혜택 후보 확인, 신청 안내와 지원 이력
 - name: Referrals
   description: R09 내부 기관연계 요청과 처리 이력
+- name: Reports
+  description: R11 주초 기준 명단의 성공 확인율
 security:
 - CookieAuth: []
 paths:
@@ -1335,7 +1337,8 @@ paths:
       tags:
       - Benefits
       summary: 복지혜택 지원 행동 기록
-      description: 지원 행동 또는 기관 확인 수급을 기록합니다. 첫 기록에서 대상자와 혜택을 연결합니다. 유효한 후보 확인 기록이 없으면 행동과 함께 저장합니다.
+      description: 지원 행동, 기관 확인 수급, 수급 정정을 기록합니다. 첫 기록에서 대상자와 혜택을 연결합니다. 기관 확인 수급 상태를 바꿀 때는 수급 정정의 사유와 근거 및 일시를 제출합니다. 유효한 후보
+        확인 기록이 없으면 행동과 함께 저장합니다.
       operationId: recordClientBenefitAction
       security: []
       parameters:
@@ -1775,6 +1778,49 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: 버전, 요청 키 또는 연계 상태가 충돌합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /reports/weekly:
+    get:
+      tags:
+      - Reports
+      summary: 주간 상위 20% 확인율 조회
+      description: 담당자의 고정된 주초 명단을 기준으로 해당 주에 방문 또는 전화 확인에 성공한 인원을 조회합니다. 기준 명단이나 분모가 없으면 산출 불가로 반환합니다.
+      operationId: getWeeklyReport
+      security: []
+      parameters:
+      - name: week_start
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          description: 한국 날짜 기준 선택 주간의 월요일
+          title: Week Start
+        description: 한국 날짜 기준 선택 주간의 월요일
+      responses:
+        '200':
+          description: 정상 응답
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse_WeeklyReportData_'
+        '401':
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 입력 내용을 확인해주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DB 연결 실패
           content:
             application/json:
               schema:
@@ -2802,6 +2848,7 @@ components:
           - APPLICATION_ASSISTED
           - APPLIED
           - RECEIPT_VERIFIED
+          - RECEIPT_CORRECTED
           - DEFERRED
           - RESUMED
           title: Action
@@ -4058,6 +4105,7 @@ components:
           - APPLICATION_ASSISTED
           - APPLIED
           - RECEIPT_VERIFIED
+          - RECEIPT_CORRECTED
           - DEFERRED
           - RESUMED
           title: Action
@@ -4130,6 +4178,34 @@ components:
           - type: integer
           - type: 'null'
           title: Age
+        precheck_status:
+          type: string
+          enum:
+          - RECEIVING
+          - ON_HOLD
+          - CHECK_REQUIRED
+          - NOT_CANDIDATE
+          - CANDIDATE
+          title: Precheck Status
+        application_timing:
+          anyOf:
+          - $ref: '#/components/schemas/BenefitApplicationTiming'
+          - type: 'null'
+        income_standard_year:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Income Standard Year
+        income_check_status:
+          anyOf:
+          - type: string
+            enum:
+            - MET
+            - NOT_MET
+            - NEEDS_CONFIRMATION
+            - STANDARD_UNAVAILABLE
+          - type: 'null'
+          title: Income Check Status
       type: object
       required:
       - benefit_id
@@ -4142,6 +4218,7 @@ components:
       - missing_conditions
       - evaluated_on
       - age
+      - precheck_status
       title: BenefitCandidateAssistance
     BenefitGuidance:
       properties:
@@ -4193,8 +4270,11 @@ components:
           title: Source Url
         source_status:
           type: string
-          const: UNVERIFIED
+          enum:
+          - VERIFIED
+          - UNVERIFIED
           title: Source Status
+          description: 공식 안내 원문의 검토 상태. 개인의 최종 자격은 별도로 결정됩니다.
           default: UNVERIFIED
         reference_date:
           anyOf:
@@ -4263,6 +4343,25 @@ components:
           - type: 'null'
           title: Age
           description: 평가일의 만 나이. 출생일 자료가 없으면 null
+        application_timing:
+          anyOf:
+          - $ref: '#/components/schemas/BenefitApplicationTiming'
+          - type: 'null'
+        income_standard_year:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Income Standard Year
+        income_check_status:
+          anyOf:
+          - type: string
+            enum:
+            - MET
+            - NOT_MET
+            - NEEDS_CONFIRMATION
+            - STANDARD_UNAVAILABLE
+          - type: 'null'
+          title: Income Check Status
         stale:
           type: boolean
           title: Stale
@@ -4427,6 +4526,17 @@ components:
           title: Version
         action_record:
           $ref: '#/components/schemas/BenefitActionRecord'
+        precheck_status:
+          anyOf:
+          - type: string
+            enum:
+            - RECEIVING
+            - ON_HOLD
+            - CHECK_REQUIRED
+            - NOT_CANDIDATE
+            - CANDIDATE
+          - type: 'null'
+          title: Precheck Status
         screening:
           anyOf:
           - $ref: '#/components/schemas/BenefitScreening'
@@ -4481,6 +4591,7 @@ components:
           - APPLICATION_ASSISTED
           - APPLIED
           - RECEIPT_VERIFIED
+          - RECEIPT_CORRECTED
           - DEFERRED
           - RESUMED
           title: Action
@@ -4610,6 +4721,15 @@ components:
         version:
           type: integer
           title: Version
+        precheck_status:
+          type: string
+          enum:
+          - RECEIVING
+          - ON_HOLD
+          - CHECK_REQUIRED
+          - NOT_CANDIDATE
+          - CANDIDATE
+          title: Precheck Status
         guidance:
           anyOf:
           - $ref: '#/components/schemas/BenefitGuidance'
@@ -4645,6 +4765,7 @@ components:
       - source_system
       - is_active
       - version
+      - precheck_status
       - guidance
       - screening
       - current_screening
@@ -4671,11 +4792,14 @@ components:
             $ref: '#/components/schemas/BenefitCandidateAssistance'
           type: array
           title: Available Guidance
+        jurisdiction:
+          $ref: '#/components/schemas/BenefitJurisdiction'
       type: object
       required:
       - client_id
       - items
       - available_guidance
+      - jurisdiction
       title: ClientBenefitListData
     DashboardData:
       properties:
@@ -5318,6 +5442,222 @@ components:
       - data
       - error
       title: SuccessResponse[ReferralOrganizationData]
+    BenefitAdministrativeDong:
+      properties:
+        code:
+          type: string
+          title: Code
+        name:
+          type: string
+          title: Name
+      type: object
+      required:
+      - code
+      - name
+      title: BenefitAdministrativeDong
+    BenefitApplicationTiming:
+      properties:
+        age_threshold_month:
+          type: string
+          format: date
+          title: Age Threshold Month
+          description: 연령 조건에 도달하는 달의 1일
+        earliest_application_on:
+          type: string
+          format: date
+          title: Earliest Application On
+          description: 연령 기준에 따른 사전신청 안내 시작일
+        reaches_age_next_month:
+          type: boolean
+          title: Reaches Age Next Month
+        status:
+          type: string
+          enum:
+          - OPEN
+          - UPCOMING
+          title: Status
+      type: object
+      required:
+      - age_threshold_month
+      - earliest_application_on
+      - reaches_age_next_month
+      - status
+      title: BenefitApplicationTiming
+    BenefitJurisdiction:
+      properties:
+        status:
+          type: string
+          enum:
+          - RESOLVED
+          - AMBIGUOUS
+          - UNKNOWN
+          title: Status
+        legal_dong_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Legal Dong Code
+        administrative_dongs:
+          items:
+            $ref: '#/components/schemas/BenefitAdministrativeDong'
+          type: array
+          title: Administrative Dongs
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+        reference_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Reference Date
+      type: object
+      required:
+      - status
+      title: BenefitJurisdiction
+    SuccessResponse_WeeklyReportData_:
+      properties:
+        data:
+          $ref: '#/components/schemas/WeeklyReportData'
+        error:
+          type: 'null'
+          title: Error
+      type: object
+      required:
+      - data
+      - error
+      title: SuccessResponse[WeeklyReportData]
+    WeeklyReportData:
+      properties:
+        week_start:
+          type: string
+          format: date
+          title: Week Start
+        period_start:
+          type: string
+          format: date-time
+          title: Period Start
+          description: 포함하는 주간 시작 시각
+        period_end:
+          type: string
+          format: date-time
+          title: Period End
+          description: 포함하지 않는 다음 주 시작 시각
+        queried_at:
+          type: string
+          format: date-time
+          title: Queried At
+          description: 조회 시각까지 등록된 성공 확인을 집계하는 기준시각
+        snapshot_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Snapshot Id
+          description: 고정한 주초 명단 ID
+        baseline_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Baseline At
+          description: 명단 선정의 기준시각
+        policy_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Policy Version
+        assigned_count:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Assigned Count
+          description: 주초에 담당 범위에 속한 고유 대상자 수
+        eligible_count:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Eligible Count
+          description: 주초에 유효 점수가 있어 순위에 포함한 인원
+        excluded_count:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Excluded Count
+          description: 주초에 유효 점수가 없어 순위에서 제외한 인원
+        exclusion_counts:
+          anyOf:
+          - additionalProperties:
+              type: integer
+            type: object
+          - type: 'null'
+          title: Exclusion Counts
+          description: 미산정과 만료 등 저장된 제외 사유별 인원
+        numerator:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Numerator
+          description: 선정 명단에서 주간 방문 또는 전화에 성공한 고유 대상자 수
+        denominator:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Denominator
+          description: 주초에 확정한 상위 20% 인원
+        rate_percent:
+          anyOf:
+          - type: number
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Rate Percent
+          description: 확인율을 0에서 100 사이 백분율로 표시. 산출 불가 시 null
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - UNAVAILABLE
+          title: Status
+        unavailable_reason:
+          anyOf:
+          - type: string
+            enum:
+            - NO_BASELINE
+            - NO_ELIGIBLE_MEMBERS
+          - type: 'null'
+          title: Unavailable Reason
+        data_mode:
+          type: string
+          const: DEMO
+          title: Data Mode
+          default: DEMO
+      type: object
+      required:
+      - week_start
+      - period_start
+      - period_end
+      - queried_at
+      - snapshot_id
+      - baseline_at
+      - policy_version
+      - assigned_count
+      - eligible_count
+      - excluded_count
+      - exclusion_counts
+      - numerator
+      - denominator
+      - rate_percent
+      - status
+      - unavailable_reason
+      title: WeeklyReportData
   responses:
     LoginFailed:
       description: 계정·비밀번호 불일치 또는 사용 불가능한 계정

@@ -2,8 +2,9 @@
 
 import json
 import math
+import os
 from dataclasses import dataclass
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -14,6 +15,9 @@ _SEOUL = ZoneInfo("Asia/Seoul")
 _EARTH_RADIUS_M = 6_371_008.8
 _ALERT_TYPES = {"HEAT", "COLD"}
 _ALERT_LEVELS = {"ADVISORY", "WARNING"}
+_ENVIRONMENT_FILE = "elderly_pedestrian_accident_hotspots.json"
+_WEATHER_AREAS_FILE = "weather_areas.json"
+_WEATHER_ALERTS_FILE = "weather_alerts.json"
 RiskCacheFiles = dict[Path, Any]
 
 
@@ -32,7 +36,7 @@ def load_environment_input(
     *, cache_files: RiskCacheFiles | None = None,
 ) -> CachedRiskSource | None:
     try:
-        dataset = _load_dataset(cache_dir / "elderly_pedestrian_accident_hotspots.json", as_of_at, cache_files)
+        dataset = _load_dataset(cache_dir / _ENVIRONMENT_FILE, as_of_at, cache_files)
         coverage = dataset["coverage"]
         reference_year = coverage["reference_year"]
         published_date = date.fromisoformat(coverage["published_date"]) if coverage.get("published_date") else None
@@ -92,8 +96,8 @@ def load_weather_input(
     cache_dir: Path, region_id: UUID, as_of_at: datetime, *, cache_files: RiskCacheFiles | None = None,
 ) -> CachedRiskSource | None:
     try:
-        areas = _load_dataset(cache_dir / "weather_areas.json", as_of_at, cache_files)
-        alerts = _load_dataset(cache_dir / "weather_alerts.json", as_of_at, cache_files)
+        areas = _load_dataset(cache_dir / _WEATHER_AREAS_FILE, as_of_at, cache_files)
+        alerts = _load_dataset(cache_dir / _WEATHER_ALERTS_FILE, as_of_at, cache_files)
         region_key = str(region_id)
         if region_key not in _codes(areas["coverage"]["region_ids"]):
             return None
@@ -155,15 +159,51 @@ def load_weather_input(
     )
 
 
+def capture_risk_cache_files(cache_dir: Path, baseline: datetime) -> RiskCacheFiles:
+    """기준시각까지 디스크에 게시된 수집 파일을 한 번씩 고정합니다."""
+    return {
+        cache_dir / name: _read_dataset_file(cache_dir / name, available_at=baseline)
+        for name in (_ENVIRONMENT_FILE, _WEATHER_AREAS_FILE, _WEATHER_ALERTS_FILE)
+    }
+
+
+def weather_input_expired(
+    cache_dir: Path, region_id: UUID, as_of_at: datetime, *, cache_files: RiskCacheFiles,
+) -> bool:
+    try:
+        alerts = _load_dataset(cache_dir / _WEATHER_ALERTS_FILE, as_of_at, cache_files)
+        expires_at = _timestamp(alerts["coverage"]["valid_to"])
+        return expires_at <= as_of_at and load_weather_input(
+            cache_dir, region_id, expires_at - timedelta(microseconds=1), cache_files=cache_files,
+        ) is not None
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
+        return False
+
+
+def _read_dataset_file(path: Path, *, available_at: datetime | None = None) -> Any:
+    try:
+        with path.open(encoding="utf-8") as stream:
+            if available_at is None:
+                return json.load(stream)
+            before = os.fstat(stream.fileno())
+            recorded_ns = max(before.st_mtime_ns, before.st_ctime_ns)
+            limit_ns = int(available_at.timestamp()) * 10**9 + available_at.microsecond * 1000
+            if recorded_ns > limit_ns:
+                return None
+            dataset = json.load(stream)
+            after = os.fstat(stream.fileno())
+            if max(after.st_mtime_ns, after.st_ctime_ns) != recorded_ns or not isinstance(dataset, dict):
+                return None
+            return {**dataset, "cache_available_at": datetime.fromtimestamp(recorded_ns / 10**9, timezone.utc).isoformat()}
+    except (OSError, ValueError):
+        return None
+
+
 def _load_dataset(path: Path, as_of_at: datetime, cache_files: RiskCacheFiles | None) -> dict[str, Any]:
     if cache_files is not None and path in cache_files:
         dataset = cache_files[path]
     else:
-        try:
-            with path.open(encoding="utf-8") as stream:
-                dataset = json.load(stream)
-        except (OSError, ValueError):
-            dataset = None
+        dataset = _read_dataset_file(path)
         if cache_files is not None:
             cache_files[path] = dataset
     if not isinstance(dataset, dict):

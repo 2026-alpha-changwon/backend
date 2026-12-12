@@ -47,7 +47,8 @@ def list_client_benefits(client_id: UUID, user_id: CurrentUser, connection: Data
     response_model=ClientBenefitActionResponse,
     operation_id="recordClientBenefitAction",
     summary="복지혜택 지원 행동 기록",
-    description="지원 행동 또는 기관 확인 수급을 기록합니다. 첫 기록에서 대상자와 혜택을 연결합니다. "
+    description="지원 행동, 기관 확인 수급, 수급 정정을 기록합니다. 첫 기록에서 대상자와 혜택을 연결합니다. "
+    "기관 확인 수급 상태를 바꿀 때는 수급 정정의 사유와 근거 및 일시를 제출합니다. "
     "유효한 후보 확인 기록이 없으면 행동과 함께 저장합니다.",
     responses={409: {"model": ErrorResponse, "description": "버전, 요청 키 또는 현재 혜택 상태가 충돌합니다."}},
 )
@@ -55,6 +56,5 @@ def record_client_benefit_action(
     client_id: UUID, benefit_id: UUID, payload: ClientBenefitActionRequest,
     user_id: CurrentWriter, connection: WriteDatabase,
 ):
-    return success_response(
-        benefit_service.record_client_benefit_action(connection, user_id, client_id, benefit_id, payload),
-    )
+    result = benefit_service.record_client_benefit_action(connection, user_id, client_id, benefit_id, payload)
+    return success_response(result.model_dump(mode="json", exclude_unset=True))

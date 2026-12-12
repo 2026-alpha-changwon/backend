@@ -7,14 +7,12 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
-from dto.client_dto import ReceiptStatus, SupportStatus
+from dto.client_dto import BenefitAction, ReceiptStatus, SupportStatus
 from dto.common_dto import SuccessResponse
 
 BenefitType = Literal["CASH", "CARE", "COUNSELING", "HEALTH", "TRANSPORT", "RESOURCE"]
-BenefitAction = Literal[
-    "DISCOVERED", "GUIDED", "DOCUMENTS_PREPARED", "APPLICATION_ASSISTED",
-    "APPLIED", "RECEIPT_VERIFIED", "DEFERRED", "RESUMED",
-]
+BenefitPrecheckStatus = Literal["RECEIVING", "ON_HOLD", "CHECK_REQUIRED", "NOT_CANDIDATE", "CANDIDATE"]
+BenefitIncomeCheckStatus = Literal["MET", "NOT_MET", "NEEDS_CONFIRMATION", "STANDARD_UNAVAILABLE"]
 BenefitRequestKey = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128, pattern=r"^[^\x00]*$"),
 ]
@@ -55,13 +53,18 @@ class ClientBenefitActionRequest(BaseModel):
     @model_validator(mode="after")
     def validate_action_fields(self) -> Self:
         receipt_fields = (self.receipt_status, self.receipt_evidence, self.receipt_verified_at)
-        if self.action == "RECEIPT_VERIFIED":
+        if self.action in ("RECEIPT_VERIFIED", "RECEIPT_CORRECTED"):
             if any(value is None for value in receipt_fields):
                 raise ValueError("수급 확인에는 실제 수급 상태, 근거, 확인 일시가 필요합니다.")
         elif any(value is not None for value in receipt_fields):
             raise ValueError("수급 확인 행동에만 수급 상태, 근거, 확인 일시를 입력할 수 있습니다.")
         if self.action == "DEFERRED" and self.reason is None:
             raise ValueError("보류에는 사유가 필요합니다.")
+        if self.action == "RECEIPT_CORRECTED":
+            if self.expected_version is None or self.reason is None:
+                raise ValueError("수급 정정에는 현재 버전과 정정 사유가 필요합니다.")
+            if self.receipt_status != "NOT_RECEIVING":
+                raise ValueError("수급 정정의 상태는 NOT_RECEIVING이어야 합니다.")
         return self
 
 
@@ -88,9 +91,18 @@ class BenefitGuidance(BaseModel):
     proxy_conditions: str | None
     unverified_conditions: list[str]
     source_url: str
-    source_status: Literal["UNVERIFIED"] = "UNVERIFIED"
+    source_status: Literal["VERIFIED", "UNVERIFIED"] = Field(
+        default="UNVERIFIED", description="공식 안내 원문의 검토 상태. 개인의 최종 자격은 별도로 결정됩니다.",
+    )
     reference_date: date | None
     reviewed_at: AwareDatetime
+
+
+class BenefitApplicationTiming(BaseModel):
+    age_threshold_month: date = Field(description="연령 조건에 도달하는 달의 1일")
+    earliest_application_on: date = Field(description="연령 기준에 따른 사전신청 안내 시작일")
+    reaches_age_next_month: bool
+    status: Literal["OPEN", "UPCOMING"]
 
 
 class BenefitScreening(BaseModel):
@@ -102,6 +114,9 @@ class BenefitScreening(BaseModel):
     screened_at: AwareDatetime | None = Field(description="저장된 판정 일시. 조회용 미리보기에는 null")
     evaluated_on: date
     age: int | None = Field(description="평가일의 만 나이. 출생일 자료가 없으면 null")
+    application_timing: BenefitApplicationTiming | None = None
+    income_standard_year: int | None = None
+    income_check_status: BenefitIncomeCheckStatus | None = None
     stale: bool = Field(description="현재 안내 규칙, 대상자의 입력 또는 나이와 맞지 않는 저장 판정")
 
 
@@ -125,6 +140,7 @@ class ClientBenefitItem(BenefitSupportState):
     source_system: str
     is_active: bool
     version: int
+    precheck_status: BenefitPrecheckStatus
     guidance: BenefitGuidance | None
     screening: BenefitScreening | None
     current_screening: BenefitScreening | None = Field(
@@ -144,6 +160,23 @@ class BenefitCandidateAssistance(BaseModel):
     missing_conditions: list[str]
     evaluated_on: date
     age: int | None
+    precheck_status: BenefitPrecheckStatus
+    application_timing: BenefitApplicationTiming | None = None
+    income_standard_year: int | None = None
+    income_check_status: BenefitIncomeCheckStatus | None = None
+
+
+class BenefitAdministrativeDong(BaseModel):
+    code: str
+    name: str
+
+
+class BenefitJurisdiction(BaseModel):
+    status: Literal["RESOLVED", "AMBIGUOUS", "UNKNOWN"]
+    legal_dong_code: str | None = None
+    administrative_dongs: list[BenefitAdministrativeDong] = Field(default_factory=list)
+    source_url: str | None = None
+    reference_date: date | None = None
 
 
 class ClientBenefitListData(BaseModel):
@@ -151,6 +184,7 @@ class ClientBenefitListData(BaseModel):
     data_mode: Literal["DEMO"] = "DEMO"
     items: list[ClientBenefitItem]
     available_guidance: list[BenefitCandidateAssistance]
+    jurisdiction: BenefitJurisdiction
 
 
 class ClientBenefitActionData(BenefitSupportState):
@@ -159,6 +193,7 @@ class ClientBenefitActionData(BenefitSupportState):
     benefit_version_id: UUID
     version: int
     action_record: BenefitActionRecord
+    precheck_status: BenefitPrecheckStatus | None = None
     screening: BenefitScreening | None = Field(default=None, description="행동 저장 후 현재 후보 판정")
 
 
