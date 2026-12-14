@@ -12,6 +12,7 @@ from config.database import get_connection
 from config.settings import get_settings
 from dto.report_dto import WeeklyReportData, WeeklyReportQuery
 from main import app
+from util.authentication import get_current_user_id
 from tests import test_clients, test_plans
 
 
@@ -64,9 +65,8 @@ class WeeklyReportDatabaseTests(unittest.TestCase):
             self.start = datetime.combine(fixture.week, time.min, tzinfo=test_plans.SEOUL)
             self.end = self.start + timedelta(days=7)
             self.create_rules()
-            auth_settings = settings.model_copy(update={"dev_user_id": fixture.worker})
             with (
-                patch("util.authentication.get_settings", return_value=auth_settings),
+                patch.dict(app.dependency_overrides, {get_current_user_id: lambda: fixture.worker}),
                 patch.dict(app.dependency_overrides, {get_connection: fixture.reuse_connection}),
             ):
                 self.check_report()

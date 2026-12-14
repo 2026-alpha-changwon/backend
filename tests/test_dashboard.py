@@ -12,6 +12,7 @@ from config.database import get_connection
 from config.settings import get_settings
 from dto.dashboard_dto import DashboardData, DashboardQuery
 from main import app
+from util.authentication import get_current_user_id
 from service.dashboard_service import get_dashboard
 from tests import test_clients, test_plans
 
@@ -80,9 +81,8 @@ class DashboardDatabaseTests(unittest.TestCase):
                 fixture.week = fixture.today - timedelta(days=fixture.today.weekday())
                 fixture.create_scope()
                 self.create_fixtures()
-                auth_settings = settings.model_copy(update={"dev_user_id": fixture.worker})
                 with (
-                    patch("util.authentication.get_settings", return_value=auth_settings),
+                    patch.dict(app.dependency_overrides, {get_current_user_id: lambda: fixture.worker}),
                     patch("service.risk_inputs.get_settings", return_value=settings.model_copy(update={"cache_dir": None})),
                     patch.dict(app.dependency_overrides, {get_connection: fixture.reuse_connection}),
                 ):

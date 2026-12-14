@@ -55,12 +55,9 @@ class ContactDatabaseTests(unittest.TestCase):
         self.contact_path = f"{self.client_path}/contacts"
         settings = get_settings().model_copy(update={
             "database_url": TEST_DATABASE_URL,
-            "dev_user_id": None,
-            "contact_write_dev_user_id": None,
         })
         self.enterContext(patch("config.database.get_settings", return_value=settings))
         self.enterContext(patch("handler.contact_handler._refresh_saved_contact_risk"))
-        self.auth_settings = self.enterContext(patch("util.authentication.get_settings", return_value=settings))
         self.cookie = f"{settings.session_cookie_name}={self.session_token}"
         with self.connect() as conn:
             self.client = conn.execute(
@@ -230,10 +227,9 @@ class ContactDatabaseTests(unittest.TestCase):
         })
         self.assert_saved_rows(4)
 
-    def test_public_development_identity_cannot_write(self):
+    def test_anonymous_requests_cannot_read_or_write(self):
         payload = self.new_payload()
-        self.auth_settings.return_value.dev_user_id = WORKER_ID
-        self.assertEqual(self.request("GET", self.form_path, authenticated=False)[0], 200)
+        self.assertEqual(self.request("GET", self.form_path, authenticated=False)[0], 401)
         self.assert_error(self.post(payload, authenticated=False), 401, "AUTH_REQUIRED")
         self.assert_saved_rows(0)
 

@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 from config.database import get_connection, get_write_connection
 from config.settings import get_settings
 from main import app
+from util.authentication import get_current_user_id, get_current_writer_id
 from tests import test_plans, test_risk_calculator
 
 
@@ -37,18 +38,15 @@ class RiskDatabaseTests(unittest.TestCase):
                 self.fixture.create_scope()
                 self.create_fixtures(connection)
 
-                auth_settings = settings.model_copy(update={
-                    "dev_user_id": self.fixture.worker, "contact_write_dev_user_id": None,
-                })
                 with (
-                    patch("util.authentication.get_settings", return_value=auth_settings),
+                    patch.dict(app.dependency_overrides, {get_current_user_id: lambda: self.fixture.worker}),
                     patch("handler.contact_handler.get_write_connection", self.fixture.reuse_connection),
                     patch.dict(app.dependency_overrides, {
                         get_connection: self.fixture.reuse_connection,
                         get_write_connection: self.fixture.reuse_connection,
                     }),
                 ):
-                    self.check_flow(connection, auth_settings)
+                    self.check_flow(connection)
 
     def create_fixtures(self, connection):
         fixture = self.fixture
@@ -110,7 +108,7 @@ class RiskDatabaseTests(unittest.TestCase):
             (self.checklist_id, f"R06-{self.checklist_id}", fixture.now, fixture.now),
         )
 
-    def check_flow(self, connection, auth_settings):
+    def check_flow(self, connection):
         fixture = self.fixture
         client_path = f"/clients/{self.client_id}"
         risk_path = f"{client_path}/risk"
@@ -120,7 +118,7 @@ class RiskDatabaseTests(unittest.TestCase):
         self.assertEqual(before["calculation_status"], "PENDING")
         self.assertIsNone(before["snapshot"])
         self.assertEqual(fixture.request("POST", recalculate_path, expected=401)["code"], "AUTH_REQUIRED")
-        auth_settings.contact_write_dev_user_id = fixture.worker
+        app.dependency_overrides[get_current_writer_id] = lambda: fixture.worker
 
         initial = fixture.request("POST", recalculate_path)
         first = self.assert_current_incomplete(initial, version=1)

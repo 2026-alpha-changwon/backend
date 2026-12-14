@@ -14,6 +14,9 @@ from psycopg.rows import dict_row
 from config.database import get_connection, get_write_connection
 from config.settings import get_settings
 from main import app
+from util.authentication import (
+    get_current_user_id, get_current_writer_id, get_referral_inbox_user_id, get_referral_processor_id,
+)
 
 
 CLIENT_ID = UUID("21ecb97b-ebc5-5a07-b88d-85511ebe793a")
@@ -30,28 +33,27 @@ class ReferralDatabaseTests(unittest.TestCase):
         self.assertTrue(settings.database_url, "기존 API의 DATABASE_URL이 필요합니다.")
         self.keys = [str(uuid4()) for _ in range(7)]
         baseline = self.snapshot()
-        auth_settings = settings.model_copy(update={
-            "dev_user_id": SENDER_ID, "contact_write_dev_user_id": SENDER_ID,
-            "dev_referral_processor_id": PROCESSOR_ID,
-        })
         try:
             with self.connect() as connection:
                 self.connection = connection
                 with (
                     connection.transaction(force_rollback=True),
-                    patch("util.authentication.get_settings", return_value=auth_settings) as auth,
                     patch.dict(app.dependency_overrides, {
+                        get_current_user_id: lambda: SENDER_ID,
+                        get_current_writer_id: lambda: SENDER_ID,
+                        get_referral_inbox_user_id: lambda: PROCESSOR_ID,
+                        get_referral_processor_id: lambda: PROCESSOR_ID,
                         get_connection: self.reuse_connection,
                         get_write_connection: self.reuse_connection,
                     }),
                 ):
                     connection.execute("SET LOCAL lock_timeout = '2s'")
                     connection.execute("SET LOCAL statement_timeout = '5s'")
-                    self.check_workflow(auth, auth_settings)
+                    self.check_workflow()
         finally:
             self.assertEqual(self.snapshot(), baseline)
 
-    def check_workflow(self, auth, auth_settings):
+    def check_workflow(self):
         referrals = f"/clients/{CLIENT_ID}/referrals"
         organizations = f"/clients/{CLIENT_ID}/referral-organizations"
         query = {"contact_id": CONTACT_ID, "service_type": "WELFARE_CONSULTATION"}
@@ -85,20 +87,19 @@ class ReferralDatabaseTests(unittest.TestCase):
         self.assertNotIn("phone", next(item for item in inbox if item["referral_id"] == referral_id))
 
         accept = {"request_key": self.keys[1], "expected_version": 1, "status": "IN_PROGRESS"}
-        auth.return_value = auth_settings.model_copy(update={"dev_referral_processor_id": None})
+        app.dependency_overrides[get_referral_processor_id] = lambda: SENDER_ID
+        app.dependency_overrides[get_referral_inbox_user_id] = lambda: SENDER_ID
         self.assertEqual(self.request("POST", status_path, 404, accept), "REFERRAL_NOT_FOUND")
         self.assertEqual(self.request("GET", "/referrals/inbox", 403), "REFERRAL_PROCESS_FORBIDDEN")
-        auth.return_value = auth_settings
-
-        receiver = auth_settings.model_copy(update={"dev_user_id": PROCESSOR_ID})
-        auth.return_value = receiver
+        app.dependency_overrides[get_referral_processor_id] = lambda: PROCESSOR_ID
+        app.dependency_overrides[get_referral_inbox_user_id] = lambda: PROCESSOR_ID
         self.assertEqual(self.request("GET", detail), created)
         with self.connection.transaction(force_rollback=True):
             self.connection.execute("UPDATE organizations SET is_active = false WHERE id = %s", (TARGET_ID,))
             self.assertEqual(self.request("GET", "/referrals/inbox", 403), "REFERRAL_PROCESS_FORBIDDEN")
             self.assertEqual(self.request("POST", status_path, 404, accept), "REFERRAL_NOT_FOUND")
             self.assertEqual(self.request("GET", detail, 404), "REFERRAL_NOT_FOUND")
-            auth.return_value = auth_settings
+            app.dependency_overrides[get_referral_inbox_user_id] = lambda: SENDER_ID
             self.assertEqual(self.request("GET", detail), created)
 
         invalid = {"request_key": self.keys[2], "expected_version": 1, "status": "COMPLETED", "result": "완료"}

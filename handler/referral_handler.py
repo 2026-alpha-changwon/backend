@@ -105,7 +105,7 @@ def list_incoming_referrals(
     operation_id="getReferral",
     summary="연계 상태 및 처리 이력 조회",
 )
-def get_referral(referral_id: UUID, user_id: CurrentUser, connection: Database):
+def get_referral(referral_id: UUID, user_id: ReferralInboxUser, connection: Database):
     return success_response(referral_service.get_referral(connection, user_id, referral_id))
 
 

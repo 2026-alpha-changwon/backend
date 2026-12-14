@@ -16,6 +16,7 @@ from psycopg.rows import dict_row
 from config.database import get_connection, get_write_connection
 from config.settings import get_settings
 from main import app
+from util.authentication import get_current_user_id, get_current_writer_id
 from service.plan_update_service import record_plan_event
 
 
@@ -54,11 +55,8 @@ class PlanDatabaseTests(unittest.TestCase):
                 self.create_plan(batch, 4, "VISIT", scheduled_at=next_day)
                 self.create_plan(batch, 6, "PHONE", scheduled_at=self.midnight)
                 self.create_plan(old_batch, 1, "MONITOR")
-                auth_settings = settings.model_copy(update={
-                    "dev_user_id": self.worker, "contact_write_dev_user_id": self.worker,
-                })
                 with (
-                    patch("util.authentication.get_settings", return_value=auth_settings),
+                    patch.dict(app.dependency_overrides, {get_current_user_id: lambda: self.worker, get_current_writer_id: lambda: self.worker}),
                     patch("handler.contact_handler.get_write_connection", self.reuse_connection),
                     patch.dict(app.dependency_overrides, {
                         get_connection: self.reuse_connection,

@@ -3,7 +3,6 @@
 import os
 from functools import lru_cache
 from pathlib import Path
-from uuid import UUID
 
 from dotenv import dotenv_values
 from pydantic import BaseModel, Field
@@ -18,9 +17,8 @@ class Settings(BaseModel):
     api_port: int = Field(default=8000, ge=1, le=65535)
     cors_origins: list[str] = Field(default_factory=list)
     session_cookie_name: str = Field(default="session", min_length=1)
-    dev_user_id: UUID | None = None
-    contact_write_dev_user_id: UUID | None = None
-    dev_referral_processor_id: UUID | None = None
+    api_origin: str = ""
+    session_ttl_seconds: int = Field(default=28800, ge=1)
 
 
 @lru_cache
@@ -37,7 +35,6 @@ def get_settings() -> Settings:
             if origin.strip()
         ],
         session_cookie_name=values.get("SESSION_COOKIE_NAME") or "session",
-        dev_user_id=values.get("DEV_USER_ID") or None,
-        contact_write_dev_user_id=values.get("CONTACT_WRITE_DEV_USER_ID") or None,
-        dev_referral_processor_id=values.get("DEV_REFERRAL_PROCESSOR_ID") or None,
+        api_origin=(values.get("API_ORIGIN") or "").strip().rstrip("/"),
+        session_ttl_seconds=values.get("SESSION_TTL_SECONDS") or 28800,
     )

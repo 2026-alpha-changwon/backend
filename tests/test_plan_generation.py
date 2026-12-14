@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 from config.database import get_connection, get_write_connection
 from config.settings import get_settings
 from main import app
+from util.authentication import get_current_user_id, get_current_writer_id
 from service import plan_generation_service
 from service.plan_update_service import plan_state
 from tests import test_plans
@@ -139,16 +140,15 @@ class PlanGenerationDatabaseTests(unittest.TestCase):
         other_client, _, _ = self.create_client(fixture.other_worker)
         ambiguous, _, _ = self.create_client(fixture.worker)
         self.create_assignment(ambiguous, fixture.other_worker)
-        auth_settings = settings.model_copy(update={"dev_user_id": fixture.worker, "contact_write_dev_user_id": None})
         with (
-            patch("util.authentication.get_settings", return_value=auth_settings),
+            patch.dict(app.dependency_overrides, {get_current_user_id: lambda: fixture.worker}),
             patch("service.plan_generation_service.recalculate_risk") as recalculate,
             patch.dict(app.dependency_overrides, {
                 get_connection: fixture.reuse_connection, get_write_connection: fixture.reuse_connection,
             }),
         ):
             self.assertEqual(self.generate(fixture.week, expected=401)["code"], "AUTH_REQUIRED")
-            auth_settings.contact_write_dev_user_id = fixture.worker
+            app.dependency_overrides[get_current_writer_id] = lambda: fixture.worker
             for invalid_date in (fixture.week - timedelta(days=7), fixture.week + timedelta(days=1)):
                 self.assertEqual(self.generate(invalid_date, expected=422)["code"], "INVALID_REQUEST")
             recalculate.assert_not_called()
@@ -201,13 +201,13 @@ class PlanGenerationDatabaseTests(unittest.TestCase):
             self.assertEqual(self.counts(no_change), (0, 0, 4, 1))
             self.assertEqual(self.plan_records(tracked_ids), generated_records)
 
-            auth_settings.contact_write_dev_user_id = fixture.other_worker
+            app.dependency_overrides[get_current_writer_id] = lambda: fixture.other_worker
             other = self.generate(fixture.week)
             self.assertEqual(other["batch"]["generation"], 4)
             self.assertEqual(self.counts(other), (1, 0, 0, 1))
             self.assertEqual(self.queue(fixture.week)["batch"], first["batch"])
             self.assertEqual(self.queue(fixture.week)["items"], first_queue["items"])
-            auth_settings.dev_user_id = fixture.other_worker
+            app.dependency_overrides[get_current_user_id] = lambda: fixture.other_worker
             other_queue = self.queue(fixture.week)
             self.assertEqual(other_queue["batch"], other["batch"])
             self.assertEqual([item["client_id"] for item in other_queue["items"]], [str(other_client)])
