@@ -2,10 +2,10 @@ openapi: 3.1.0
 info:
   title: 먼저가요 창원 API
   version: 0.2.0
-  description: R03 대상자, R04 대시보드, R05 주간 추천과 일정, R06 위험점수, R07 현장 기록, R08 복지혜택, R09 기관연계, R10 지역 지표와 방문 경로, R11 주간 확인율 API를 설명합니다. 공통 JSON 응답은 data와 error를 포함합니다. 성공 시 error는 null이고 실패 시 data는 null입니다.
+  description: R03 대상자, R04 대시보드, R05 주간 추천과 일정, R06 위험점수, R07 현장 기록, R08 복지혜택, R09 기관연계, R10 지역 지표와 방문 경로 및 기상특보, R11 주간 및 월간 보고 API를 설명합니다. 공통 JSON 응답은 data와 error를 포함합니다. 성공 시 error는 null이고 실패 시 data는 null입니다.
     204는 본문 없이 반환합니다. 개인 자료는 가상이며 R03의 data_mode는 DEMO입니다. DEV_USER_ID를 설정한 개발 서버에서는 쿠키 없이 해당 담당자의 배정 범위로 업무 자료를 조회합니다. CONTACT_WRITE_DEV_USER_ID를 설정하면 쿠키 없이 업무 데이터를 저장합니다.
     DEV_REFERRAL_PROCESSOR_ID를 설정하면 개발 수신 계정으로 기관연계 받은함 조회와 결과 등록을 처리합니다.
-    DEV_USER_ID가 비어 있으면 세션 쿠키의 해시·만료·폐기·계정 활성 상태를 검사합니다.
+    DEV_USER_ID가 비어 있으면 세션 쿠키의 해시, 만료, 폐기, 계정 활성 상태를 검사합니다.
     인증 API 세 개는 후속 구현용 초안입니다. 세션 쿠키 이름 session과 개발 단계 동시 로그인 허용을 기준으로 합니다.
 servers:
 - url: https://haeyoenupi.tail2927aa.ts.net
@@ -14,9 +14,9 @@ tags:
 - name: Auth
   description: 로그인과 세션 관리. 구현 예정
 - name: Clients
-  description: R03 대상자 목록·상세·통합 이력
+  description: R03 대상자 목록, 상세, 통합 이력
 - name: Contacts
-  description: R07 현장 기록 양식 조회와 방문·전화 기록 저장
+  description: R07 현장 기록 양식 조회와 방문, 전화 기록 저장
 - name: Plans
   description: R05 주간 큐, 계획 검토 및 오늘 방문 조회
 - name: Risk
@@ -28,9 +28,9 @@ tags:
 - name: Referrals
   description: R09 내부 기관연계 요청과 처리 이력
 - name: Reports
-  description: R11 주초 기준 명단의 성공 확인율
+  description: R11 주간 확인율과 검토율, 주간 및 월간 활동 통계
 - name: Regions
-  description: R10 창원 지역 지표, 시설 및 방문 경로
+  description: R10 창원 지역 지표, 시설, 기상특보 및 방문 경로
 security:
 - CookieAuth: []
 paths:
@@ -74,8 +74,8 @@ paths:
       - Auth
       operationId: getCurrentUser
       summary: 내 정보와 로그인 상태 조회
-      description: 유효한 세션에 해당하는 사용자·역할·소속·허용 지역을 조회합니다. 세션이 없거나 만료·폐기됐거나 계정이 비활성 상태이면 401을 반환합니다. 반환한 역할 정보와 별개로
-        각 업무 API에서 기관·지역·배정 권한을 검사합니다.
+      description: 유효한 세션에 해당하는 사용자, 역할, 소속, 허용 지역을 조회합니다. 세션이 없거나 만료, 폐기됐거나 계정이 비활성 상태이면 401을 반환합니다. 반환한 역할 정보와 별개로
+        각 업무 API에서 기관, 지역, 배정 권한을 검사합니다.
       responses:
         '200':
           description: 현재 로그인 사용자
@@ -97,7 +97,7 @@ paths:
           description: 현재 세션 종료. 응답 본문은 없습니다.
           headers:
             Set-Cookie:
-              description: 로그인 쿠키와 같은 이름·경로로 만료시켜 삭제합니다.
+              description: 로그인 쿠키와 같은 이름, 경로로 만료시켜 삭제합니다.
               schema:
                 type: string
                 example: session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax
@@ -105,7 +105,9 @@ paths:
           $ref: '#/components/responses/AuthenticationRequired'
   /clients:
     get:
-      summary: 대상자 목록·검색·필터 조회
+      tags:
+      - Clients
+      summary: 대상자 목록 조회
       operationId: listClients
       security: []
       parameters:
@@ -316,26 +318,36 @@ paths:
                   data_mode: DEMO
                 error: null
         '401':
-          $ref: '#/components/responses/AuthenticationRequired'
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '422':
-          $ref: '#/components/responses/InvalidRequest'
+          description: 입력 내용을 확인해주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailable'
-      tags:
-      - Clients
-      description: CLI01~CLI03. 현재 사용자 정보는 인증 계층에서 받습니다. 기관·기관과 사용자의 허용 지역 교집합·현재 배정을 먼저 적용합니다. 관리자도 개인 열람에 같은 범위
-        검사를 받습니다. 배정은 starts_at이 조회 시각 이하이고 ends_at이 없거나 조회 시각이 ends_at보다 이르면 유효합니다. 필터는 AND로 결합합니다. search는 공백을
-        제거한 검색어의 이름 또는 가상 번호 부분 일치이며 빈 문자열은 전체 조회입니다. needs_benefit_review는 support_status=NEEDS_REVIEW인 연결 혜택이
-        하나 이상 있을 때 true이며 연결 혜택이 없으면 false입니다. unchecked_days는 마지막 성공 확인시각이 queried_at에서 N일을 뺀 시각 이하이거나 성공 이력이 없는
-        경우를 포함합니다. priority는 응답에 표시한 위험점수로 정렬합니다. 모든 정렬에서 null은 마지막이며 동률은 대상자 ID 오름차순입니다. total은 권한과 필터를 적용한 인원수이며
-        빈 결과나 마지막 페이지 이후의 요청도 200과 빈 items를 반환합니다. 목록·total·파생값은 한 요청의 같은 읽기 스냅샷을 사용하고 queried_at은 해당 조회의 기준시각입니다.
-        페이지 요청마다 최신 자료를 조회합니다. 응답 일시는 ISO 8601 한국시간(+09:00), 날짜는 YYYY-MM-DD입니다. 연락 기록이 있으면 occurred_at·created_at·id
-        내림차순의 첫 기록에서 next_check_date를 가져오며 기록이 없으면 null입니다. last_success_at은 SUCCESS만, last_attempt_at은 모든 결과의 가장
-        최근 연락시각입니다. 위험 계산 결과가 없으면 점수·등급·완성여부·계산시각은 null, summary는 빈 배열로 반환합니다. 이전 계산 결과를 표시할 때 최신 입력·모델·실행과의 차이는
-        stale로 알리고 현재 calculation_status를 함께 제공합니다. field_info는 나이·가구형태·위험점수/등급·성공/시도시각·다음 확인일의 상태·출처·확인일을 필드 경로별로
-        제공합니다.
+          description: DB 연결 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      description: CLI01~CLI03. 현재 사용자 정보는 인증 계층에서 받습니다. 기관, 기관과 사용자의 허용 지역 교집합, 현재 배정을 먼저 적용합니다. 관리자도 개인 열람에 같은 범위 검사를 받습니다. 배정은 starts_at이
+        조회 시각 이하이고 ends_at이 없거나 조회 시각이 ends_at보다 이르면 유효합니다. 필터는 AND로 결합합니다. search는 공백을 제거한 검색어의 이름 또는 가상 번호 부분 일치이며 빈 문자열은 전체 조회입니다.
+        needs_benefit_review는 support_status=NEEDS_REVIEW인 연결 혜택이 하나 이상 있을 때 true이며 연결 혜택이 없으면 false입니다. unchecked_days는 마지막 성공 확인시각이
+        queried_at에서 N일을 뺀 시각 이하이거나 성공 이력이 없는 경우를 포함합니다. priority는 응답에 표시한 위험점수로 정렬합니다. 모든 정렬에서 null은 마지막이며 동률은 대상자 ID 오름차순입니다. total은
+        권한과 필터를 적용한 인원수이며 빈 결과나 마지막 페이지 이후의 요청도 200과 빈 items를 반환합니다. 목록, total, 파생값은 한 요청의 같은 읽기 스냅샷을 사용하고 queried_at은 해당 조회의 기준시각입니다.
+        페이지 요청마다 최신 자료를 조회합니다. 응답 일시는 ISO 8601 한국시간(+09:00), 날짜는 YYYY-MM-DD입니다. 연락 기록이 있으면 occurred_at, created_at, id 내림차순의 첫 기록에서 next_check_date를
+        가져오며 기록이 없으면 null입니다. last_success_at은 SUCCESS만, last_attempt_at은 모든 결과의 가장 최근 연락시각입니다. 위험 계산 결과가 없으면 점수, 등급, 완성여부, 계산시각은 null,
+        summary는 빈 배열로 반환합니다. 이전 계산 결과를 표시할 때 최신 입력, 모델, 실행과의 차이는 stale로 알리고 현재 calculation_status를 함께 제공합니다. field_info는 나이, 가구형태, 위험점수/등급, 성공/시도시각, 다음
+        확인일의 상태, 출처, 확인일을 필드 경로별로 제공합니다.
   /clients/{client_id}:
     get:
+      tags:
+      - Clients
       summary: 대상자 상세 조회
       operationId: getClient
       security: []
@@ -496,7 +508,7 @@ paths:
                     name: 가상 돌봄기관
                   birth_date: '1951-04-12'
                   address: 창원시 의창구 의창동 가상주소 1
-                  phone_masked: 010-****-0001
+                  phone_masked: 010--0001
                   location: null
                   profile:
                     revision: 1
@@ -520,26 +532,41 @@ paths:
                     receipt_verified_by: null
                 error: null
         '401':
-          $ref: '#/components/responses/AuthenticationRequired'
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '422':
-          $ref: '#/components/responses/InvalidRequest'
+          description: 입력 내용을 확인해주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailable'
+          description: DB 연결 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
-          $ref: '#/components/responses/ClientNotFound'
-      tags:
-      - Clients
-      description: CLI04. 목록과 동일한 기관·지역·현재 배정 범위를 검사하며 권한 밖 대상자와 존재하지 않는 대상자는 모두 404입니다. 기본정보·기본 마스킹 연락처·위치·최신 건강/소득
-        프로필·혜택 지원 상태와 실제 수급 상태를 조회합니다. 휴대전화는 010-****-1234처럼 가운데 부분을 가리며 유선전화도 가운데 부분을 가립니다. 형식을 구분할 수 없으면 전체를 가립니다.
-        프로필은 최신 revision 전체를 사용하고 과거 revision으로 빈 값을 보충하지 않습니다. 프로필 자체가 없으면 profile은 null입니다. 확인한 건강·취약 항목이 없으면
-        빈 배열이고 미확인/누락은 null입니다. benefits는 연결된 제도의 지원·수급 상태이며 연결된 제도가 없으면 빈 배열입니다. UNKNOWN 수급은 미확인 상태입니다. 목록의 공통
-        규칙에 더해 field_info에는 생년월일·주소·마스킹 연락처·좌표·각 프로필 값의 상태와 출처·확인일을 제공합니다. 필드 키는 birth_date, location, profile.health_flags처럼
-        데이터 내부 경로를 사용합니다. AVAILABLE은 확인한 값이며 DB의 KNOWN 상태에 대응합니다. MISSING은 누락, UNCONFIRMED는 미확인, UNAVAILABLE은 계산/원천자료
-        이용 불가, RESTRICTED는 필드 열람 제한, NOT_APPLICABLE은 해당 없음입니다. 누락·미확인·이용 불가·열람 제한·해당 없음은 값을 null로 반환하고 reason에 이유를
-        제공합니다. 날짜·일시·가상 자료 표시와 점수 규칙은 목록과 같습니다.
+          description: 대상자가 없거나 열람 권한이 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      description: CLI04. 목록과 동일한 기관, 지역, 현재 배정 범위를 검사하며 권한 밖 대상자와 존재하지 않는 대상자는 모두 404입니다. 기본정보, 기본 마스킹 연락처, 위치, 최신 건강/소득 프로필, 혜택 지원 상태와 실제
+        수급 상태를 조회합니다. 휴대전화는 010--1234처럼 가운데 부분을 가리며 유선전화도 가운데 부분을 가립니다. 형식을 구분할 수 없으면 전체를 가립니다. 프로필은 최신 revision 전체를 사용하고 과거 revision으로
+        빈 값을 보충하지 않습니다. 프로필 자체가 없으면 profile은 null입니다. 확인한 건강, 취약 항목이 없으면 빈 배열이고 미확인/누락은 null입니다. benefits는 연결된 제도의 지원, 수급 상태이며 연결된 제도가
+        없으면 빈 배열입니다. UNKNOWN 수급은 미확인 상태입니다. 목록의 공통 규칙에 더해 field_info에는 생년월일, 주소, 마스킹 연락처, 좌표, 각 프로필 값의 상태와 출처, 확인일을 제공합니다. 필드 키는 birth_date,
+        location, profile.health_flags처럼 데이터 내부 경로를 사용합니다. AVAILABLE은 확인한 값이며 DB의 KNOWN 상태에 대응합니다. MISSING은 누락, UNCONFIRMED는 미확인, UNAVAILABLE은
+        계산/원천자료 이용 불가, RESTRICTED는 필드 열람 제한, NOT_APPLICABLE은 해당 없음입니다. 누락, 미확인, 이용 불가, 열람 제한, 해당 없음은 값을 null로 반환하고 reason에 이유를 제공합니다. 날짜, 일시, 가상
+        자료 표시와 점수 규칙은 목록과 같습니다.
   /clients/{client_id}/history:
     get:
-      summary: 대상자 사례관리 통합 이력 조회
+      tags:
+      - Clients
+      summary: 대상자 통합 이력 조회
       operationId: getClientHistory
       security: []
       parameters:
@@ -720,22 +747,35 @@ paths:
                   data_mode: DEMO
                 error: null
         '401':
-          $ref: '#/components/responses/AuthenticationRequired'
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '422':
-          $ref: '#/components/responses/InvalidRequest'
+          description: 입력 내용을 확인해주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailable'
+          description: DB 연결 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
-          $ref: '#/components/responses/ClientNotFound'
-      tags:
-      - Clients
-      description: CLI05. 대상자의 현재 열람 권한을 검사하고 방문·전화·혜택 지원·기관 연계 요청·연계 상태 변경을 함께 조회합니다. 연락은 contact_records.occurred_at,
-        혜택은 benefit_actions.occurred_at, 연계 요청은 referrals.requested_at, 연계 변경은 referral_events.occurred_at을 사용합니다.
-        최초 연계 생성 이벤트(from_status가 null)는 요청과 중복되므로 제외합니다. occurred_at 내림차순, event_type 오름차순, event_id 오름차순으로 정렬합니다.
-        event_id는 해당 종류의 원본 행 ID이며 종류와 ID의 조합으로 이벤트를 식별합니다. 날짜 필터는 한국 날짜 양끝을 포함하며 시작일 00시 이상, 종료일 다음 날 00시 미만으로
-        적용합니다. 시작일이 종료일보다 늦으면 422입니다. 각 이벤트의 detail에 관련 기록 상세를 포함합니다. 연락의 next_check_date는 성공·실패·거부 모두 필수입니다. 혜택
-        before_state/after_state는 당시 값이며 연계 from_status/to_status/change_result는 당시 변경입니다. 연계 current_status/current_result와
-        처리시각은 조회 시각의 현재 요청 상태입니다. 연계는 내부 가상 처리로 delivery_status는 NOT_SENT입니다. 페이지·권한·조회 기준시각·공통 응답 규칙은 목록과 같습니다.
+          description: 대상자가 없거나 열람 권한이 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      description: CLI05. 대상자의 현재 열람 권한을 검사하고 방문, 전화, 혜택 지원, 기관 연계 요청, 연계 상태 변경을 함께 조회합니다. 연락은 contact_records.occurred_at, 혜택은 benefit_actions.occurred_at,
+        연계 요청은 referrals.requested_at, 연계 변경은 referral_events.occurred_at을 사용합니다. 최초 연계 생성 이벤트(from_status가 null)는 요청과 중복되므로 제외합니다.
+        occurred_at 내림차순, event_type 오름차순, event_id 오름차순으로 정렬합니다. event_id는 해당 종류의 원본 행 ID이며 종류와 ID의 조합으로 이벤트를 식별합니다. 날짜 필터는 한국 날짜 양끝을
+        포함하며 시작일 00시 이상, 종료일 다음 날 00시 미만으로 적용합니다. 시작일이 종료일보다 늦으면 422입니다. 각 이벤트의 detail에 관련 기록 상세를 포함합니다. 연락의 next_check_date는 성공, 실패, 거부
+        모두 필수입니다. 혜택 before_state/after_state는 당시 값이며 연계 from_status/to_status/change_result는 당시 변경입니다. 연계 current_status/current_result와
+        처리시각은 조회 시각의 현재 요청 상태입니다. 연계는 내부 가상 처리로 delivery_status는 NOT_SENT입니다. 페이지, 권한, 조회 기준시각, 공통 응답 규칙은 목록과 같습니다.
   /clients/{client_id}/contact-form:
     get:
       tags:
@@ -782,7 +822,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-      description: 현재 게시 양식의 순서·필수 여부·선택지와 대상자 버전을 조회합니다.
+      description: 현재 게시 양식의 순서, 필수 여부, 선택지와 대상자 버전을 조회합니다.
   /clients/{client_id}/contacts:
     post:
       tags:
@@ -804,20 +844,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ContactCreateRequest'
-            example:
-              request_key: 19877c81-aa2b-4102-a44d-45f2f6056b40
-              expected_version: 1
-              checklist_version_id: 7801d1a1-fb30-5c78-b6eb-6e0e618eeb0f
-              answers:
-              - question_id: 5b0a2613-44cf-5cdf-ab95-6eb1cfa5a4c0
-                answer_code: UNCONFIRMED
-              channel: PHONE
-              occurred_at: '2026-11-18T10:00:00+09:00'
-              result: FAILED
-              crisis_detected: null
-              memo: 전화 연결이 되지 않았습니다.
-              next_check_date: '2026-11-20'
-              no_action_reason: 연락 실패
       responses:
         '201':
           description: Successful Response
@@ -865,16 +891,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-      description: 방문 또는 전화 기록을 저장합니다. 확정 계획에 연결할 때 plan_id와 현재 plan_version을 함께 보냅니다.
-        기록은 실제 연락 시각의 확정 계획 이력을 참조하고 응답은 저장 후 계획 버전과 상태를 포함합니다.
-        같은 입력과 요청 키를 재전송하면 최초 응답을 받습니다. 로그인 개발 전에는 공유 개발 API의 CONTACT_WRITE_DEV_USER_ID를 사용해 쿠키 없이 저장합니다.
+      description: 성공 연락에도 no_action_reason을 남길 수 있습니다. 계획 연결 시 plan_id와 plan_version을 함께 보냅니다. 같은 본문과 요청 키를 재전송하면 최초 결과가 반환됩니다.
   /plans:
     get:
       tags:
       - Plans
       summary: 주간 우선 확인 큐 조회
-      description: 선택 주간의 추천 배치에서 현재 담당자가 볼 수 있는 계획을 저장된 추천 순서로 조회합니다. week_start로 배치를 선택합니다. 행정동, 현재 방식, 검토 상태와 실행 상태로 필터합니다.
-        추천 순위는 필터와 페이지가 바뀌어도 유지됩니다.
+      description: 선택 주간의 추천 배치에서 현재 담당자가 볼 수 있는 계획을 저장된 추천 순서로 조회합니다.
       operationId: listPlans
       security: []
       parameters:
@@ -987,7 +1010,7 @@ paths:
       tags:
       - Plans
       summary: 오늘 확정 방문 순서 조회
-      description: 한국 날짜 기준 오늘 확정된 방문을 예정시각 순으로 조회합니다. 확인 완료 건은 실행 상태와 함께 표시됩니다.
+      description: 한국 날짜 기준 오늘 확정된 방문을 예정시각 순으로 조회합니다.
       operationId: listTodayVisits
       responses:
         '200':
@@ -1020,7 +1043,7 @@ paths:
       tags:
       - Plans
       summary: 계획 확정, 보류 또는 변경
-      description: 확정에는 방식과 예정일시, 보류 또는 추천 방식 변경에는 사유가 필요합니다. expected_version과 request_key를 보냅니다. 동일 요청을 다시 보내면 최초 응답을 받습니다.
+      description: CONFIRM 요청에만 evidence_reviewed를 보냅니다. 직접 확인한 경우에만 true로 설정합니다. 생략 시 false입니다.
       operationId: updatePlan
       security: []
       parameters:
@@ -1037,29 +1060,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/PlanUpdateRequest'
-            examples:
-              confirm:
-                summary: 방문 일정 확정
-                value:
-                  request_key: b6cfec31-a7bf-4c47-8482-5cba8b886f89
-                  expected_version: 1
-                  action: CONFIRM
-                  channel: VISIT
-                  scheduled_at: '2026-11-18T14:30:00+09:00'
-              defer:
-                summary: 방문 계획 보류
-                value:
-                  request_key: 45cf628b-c911-441d-acff-95b478dd7d78
-                  expected_version: 2
-                  action: DEFER
-                  reason: 대상자가 외출 예정입니다.
-              reschedule:
-                summary: 방문 시각 변경
-                value:
-                  request_key: db760685-43cf-43ae-b224-4298a9b1149b
-                  expected_version: 2
-                  action: RESCHEDULE
-                  scheduled_at: '2026-11-18T16:00:00+09:00'
       responses:
         '200':
           description: Response 200 OK
@@ -1102,7 +1102,7 @@ paths:
       tags:
       - Plans
       summary: 주간 추천 계획 생성
-      description: 현재 또는 미래 주간의 배정 대상자에게 추천을 생성하거나 갱신합니다.
+      description: 확인할 혜택이 있는 모니터링 대상은 전화로 추천합니다. 기존 순위, 확정 및 보류 계획은 유지합니다.
       operationId: generateWeeklyPlans
       requestBody:
         content:
@@ -1339,8 +1339,7 @@ paths:
       tags:
       - Benefits
       summary: 복지혜택 지원 행동 기록
-      description: 지원 행동, 기관 확인 수급, 수급 정정을 기록합니다. 첫 기록에서 대상자와 혜택을 연결합니다. 기관 확인 수급 상태를 바꿀 때는 수급 정정의 사유와 근거 및 일시를 제출합니다. 유효한 후보
-        확인 기록이 없으면 행동과 함께 저장합니다.
+      description: 현장 지원은 같은 대상자의 성공 기록 contact_id를 연결합니다. 별도 상담이면 생략합니다. 확정 수급을 정정할 때는 RECEIPT_CORRECTED와 사유 및 확인 근거가 필요합니다.
       operationId: recordClientBenefitAction
       security: []
       parameters:
@@ -1788,8 +1787,8 @@ paths:
     get:
       tags:
       - Reports
-      summary: 주간 상위 20% 확인율 조회
-      description: 담당자의 고정된 주초 명단을 기준으로 해당 주에 방문 또는 전화 확인에 성공한 인원을 조회합니다. 기준 명단이나 분모가 없으면 산출 불가로 반환합니다.
+      summary: 주간 확인율과 추천 근거 검토율, 활동 통계 조회
+      description: 고정 주간 명단의 확인율과 마지막 유효 확정의 근거 검토율, 활동 이력 및 위기 접수 지표를 제공합니다.
       operationId: getWeeklyReport
       security: []
       parameters:
@@ -2393,6 +2392,103 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Unprocessable Content
       security: []
+  /clients/{client_id}/contacts/{contact_id}/recommendations:
+    get:
+      tags:
+      - Contacts
+      summary: 현장 기록의 다음 확인 권장일과 기관별 추천 조치 조회
+      description: 가상 시연 규칙입니다. 입력한 다음 확인일과 권장일을 함께 반환합니다. 기관 요청은 별도로 제출합니다.
+      operationId: getContactRecommendations
+      security: []
+      parameters:
+      - name: client_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Client Id
+      - name: contact_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Contact Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse_ContactRecommendations_'
+        '401':
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: 대상자가 없거나 권한이 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 입력 내용을 확인해주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DB 또는 체크리스트를 사용할 수 없습니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /reports/monthly:
+    get:
+      tags:
+      - Reports
+      summary: 월간 활동과 위기 접수 통계 조회
+      description: 한국 날짜 기준 월 전체에서 대상자별 혜택 발굴과 신청지원 중복을 제거합니다.
+      operationId: getMonthlyReport
+      security: []
+      parameters:
+      - name: month
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(?:0[1-9]|1[0-2])$
+          description: 한국 날짜 기준 YYYY-MM
+          title: Month
+        description: 한국 날짜 기준 YYYY-MM
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse_MonthlyReportData_'
+        '401':
+          description: 로그인이 필요합니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: 입력 내용을 확인해주세요.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: DB 연결 실패
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     CookieAuth:
@@ -3591,6 +3687,10 @@ components:
         region_name:
           type: string
           title: Region Name
+        evidence_review:
+          anyOf:
+          - $ref: '#/components/schemas/EvidenceReview'
+          - type: 'null'
         plan_id:
           type: string
           format: uuid
@@ -3666,6 +3766,9 @@ components:
           - type: 'null'
           title: Score
           description: 계획에 연결된 위험점수 스냅샷의 점수
+        needs_benefit_review:
+          type: boolean
+          title: Needs Benefit Review
         recommendation_reason:
           type: string
           title: Recommendation Reason
@@ -3695,6 +3798,7 @@ components:
       - recommended_channel
       - rank
       - score
+      - needs_benefit_review
       - recommendation_reason
       - last_success_at
       title: PlanListItem
@@ -3741,6 +3845,11 @@ components:
             pattern: ^[^\x00]*$
           - type: 'null'
           title: Reason
+        evidence_reviewed:
+          type: boolean
+          title: Evidence Reviewed
+          description: 확정 시 담당자가 직접 근거를 확인한 경우에만 true
+          default: false
       additionalProperties: false
       type: object
       required:
@@ -3750,6 +3859,10 @@ components:
       title: PlanUpdateRequest
     PlanUpdatedData:
       properties:
+        evidence_review:
+          anyOf:
+          - $ref: '#/components/schemas/EvidenceReview'
+          - type: 'null'
         plan_id:
           type: string
           format: uuid
@@ -4008,13 +4121,15 @@ components:
           type: string
           format: date
           title: Next Check Date
-          description: 성공·실패·거부 모두 필수인 다음 확인 예정일
+          description: 성공, 실패, 거부 모두 필수인 다음 확인 예정일
         no_action_reason:
           anyOf:
           - type: string
+            maxLength: 2000
             pattern: ^[^\x00]*$
           - type: 'null'
           title: No Action Reason
+          description: 성공 연락을 포함한 미조치 사유
         plan_id:
           anyOf:
           - type: string
@@ -4210,6 +4325,13 @@ components:
             format: uuid
           - type: 'null'
           title: Contact Id
+        contact_link_status:
+          type: string
+          enum:
+          - LINKED
+          - STANDALONE
+          - UNKNOWN
+          title: Contact Link Status
         action:
           type: string
           enum:
@@ -4239,6 +4361,7 @@ components:
       - benefit_name
       - benefit_version_id
       - contact_id
+      - contact_link_status
       - action
       - before_state
       - after_state
@@ -4458,7 +4581,7 @@ components:
             $ref: '#/components/schemas/FieldInfo'
           type: object
           title: Field Info
-          description: 자료 상태·출처·확인일. 상세에서 같은 규칙 사용
+          description: 자료 상태, 출처, 확인일. 상세에서 같은 규칙 사용
         queried_at:
           type: string
           format: date-time
@@ -4701,7 +4824,7 @@ components:
             $ref: '#/components/schemas/FieldInfo'
           type: object
           title: Field Info
-          description: 자료 상태·출처·확인일. 상세에서 같은 규칙 사용
+          description: 자료 상태, 출처, 확인일. 상세에서 같은 규칙 사용
       type: object
       required:
       - id
@@ -4811,6 +4934,9 @@ components:
           type: string
           format: uuid
           title: Question Id
+        question_code:
+          type: string
+          title: Question Code
         question_text:
           type: string
           title: Question Text
@@ -4830,6 +4956,7 @@ components:
       type: object
       required:
       - question_id
+      - question_code
       - question_text
       - answer_code
       - note
@@ -4859,11 +4986,20 @@ components:
           - type: boolean
           - type: 'null'
           title: Crisis Detected
+        crisis_recorded_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Crisis Recorded At
+        version_code:
+          type: string
+          title: Version Code
         next_check_date:
           type: string
           format: date
           title: Next Check Date
-          description: 성공·실패·거부 모두 필수
+          description: 성공, 실패, 거부 모두 필수
         no_action_reason:
           anyOf:
           - type: string
@@ -4896,6 +5032,8 @@ components:
       - result
       - memo
       - crisis_detected
+      - crisis_recorded_at
+      - version_code
       - next_check_date
       - no_action_reason
       - plan_id
@@ -5359,7 +5497,7 @@ components:
         stale:
           type: boolean
           title: Stale
-          description: 표시한 결과가 최신 입력·모델·실행과 맞지 않으면 true
+          description: 표시한 결과가 최신 입력, 모델, 실행과 맞지 않으면 true
         calculated_at:
           anyOf:
           - type: string
@@ -5448,6 +5586,20 @@ components:
       title: WorkerInfo
     BenefitActionRecord:
       properties:
+        contact_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Contact Id
+        contact_link_status:
+          type: string
+          enum:
+          - LINKED
+          - STANDALONE
+          - UNKNOWN
+          title: Contact Link Status
+          default: UNKNOWN
         action_id:
           type: string
           format: uuid
@@ -5953,6 +6105,13 @@ components:
           - type: 'null'
           title: Benefit Version Id
           description: 화면에서 확인한 현재 안내 버전 ID
+        contact_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Contact Id
+          description: 현장 행동은 해당 성공 연락 ID, 별도 상담은 생략
         action:
           type: string
           enum:
@@ -6902,6 +7061,10 @@ components:
       title: SuccessResponse[WeeklyReportData]
     WeeklyReportData:
       properties:
+        activity:
+          $ref: '#/components/schemas/ActivityReport'
+        evidence_review:
+          $ref: '#/components/schemas/EvidenceReviewReport'
         week_start:
           type: string
           format: date
@@ -7012,6 +7175,8 @@ components:
           default: DEMO
       type: object
       required:
+      - activity
+      - evidence_review
       - week_start
       - period_start
       - period_end
@@ -7029,9 +7194,593 @@ components:
       - status
       - unavailable_reason
       title: WeeklyReportData
+    ActivityReport:
+      properties:
+        visit_count:
+          type: integer
+          title: Visit Count
+        phone_count:
+          type: integer
+          title: Phone Count
+        crisis_count:
+          type: integer
+          title: Crisis Count
+        no_action_count:
+          type: integer
+          title: No Action Count
+        discovered_count:
+          type: integer
+          title: Discovered Count
+        visit_discovered_count:
+          type: integer
+          title: Visit Discovered Count
+        application_assisted_count:
+          type: integer
+          title: Application Assisted Count
+        referral_requested_count:
+          type: integer
+          title: Referral Requested Count
+        referral_completed_count:
+          type: integer
+          title: Referral Completed Count
+          description: 기간 안에 완료된 요청 수
+        requested_then_completed_count:
+          type: integer
+          title: Requested Then Completed Count
+          description: 기간 안에 요청하고 조회 시점까지 완료된 수
+        referral_completion_rate_percent:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Referral Completion Rate Percent
+        crisis_acceptance:
+          $ref: '#/components/schemas/CrisisAcceptanceReport'
+        contacts:
+          items:
+            $ref: '#/components/schemas/ReportContact'
+          type: array
+          title: Contacts
+        benefit_actions:
+          items:
+            $ref: '#/components/schemas/ReportBenefitAction'
+          type: array
+          title: Benefit Actions
+        referrals:
+          items:
+            $ref: '#/components/schemas/ReportReferral'
+          type: array
+          title: Referrals
+      type: object
+      required:
+      - visit_count
+      - phone_count
+      - crisis_count
+      - no_action_count
+      - discovered_count
+      - visit_discovered_count
+      - application_assisted_count
+      - referral_requested_count
+      - referral_completed_count
+      - requested_then_completed_count
+      - referral_completion_rate_percent
+      - crisis_acceptance
+      - contacts
+      - benefit_actions
+      - referrals
+      title: ActivityReport
+    ContactRecommendations:
+      properties:
+        contact_id:
+          type: string
+          format: uuid
+          title: Contact Id
+        checklist_version_id:
+          type: string
+          format: uuid
+          title: Checklist Version Id
+        version_code:
+          type: string
+          title: Version Code
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        next_check_date:
+          type: string
+          format: date
+          title: Next Check Date
+        crisis_recorded_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Crisis Recorded At
+        as_of_at:
+          type: string
+          format: date-time
+          title: As Of At
+        rule_version:
+          type: string
+          const: DEMO-FOLLOWUP-2026-01
+          title: Rule Version
+          default: DEMO-FOLLOWUP-2026-01
+        data_mode:
+          type: string
+          const: DEMO
+          title: Data Mode
+          default: DEMO
+        next_check:
+          $ref: '#/components/schemas/NextCheckAdvice'
+        referrals:
+          items:
+            $ref: '#/components/schemas/ReferralAdvice'
+          type: array
+          title: Referrals
+        manual_question_codes:
+          items:
+            type: string
+          type: array
+          title: Manual Question Codes
+      type: object
+      required:
+      - contact_id
+      - checklist_version_id
+      - version_code
+      - occurred_at
+      - next_check_date
+      - crisis_recorded_at
+      - as_of_at
+      - next_check
+      - referrals
+      - manual_question_codes
+      title: ContactRecommendations
+    CrisisAcceptanceReport:
+      properties:
+        numerator:
+          type: integer
+          title: Numerator
+        denominator:
+          type: integer
+          title: Denominator
+        rate_percent:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Rate Percent
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - UNMEASURED
+          title: Status
+        average_hours:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Average Hours
+        pending_count:
+          type: integer
+          title: Pending Count
+        overdue_pending_count:
+          type: integer
+          title: Overdue Pending Count
+        rejected_before_acceptance_count:
+          type: integer
+          title: Rejected Before Acceptance Count
+        missing_time_count:
+          type: integer
+          title: Missing Time Count
+        invalid_order_count:
+          type: integer
+          title: Invalid Order Count
+      type: object
+      required:
+      - numerator
+      - denominator
+      - rate_percent
+      - status
+      - average_hours
+      - pending_count
+      - overdue_pending_count
+      - rejected_before_acceptance_count
+      - missing_time_count
+      - invalid_order_count
+      title: CrisisAcceptanceReport
+    EvidenceReview:
+      properties:
+        reviewed:
+          type: boolean
+          title: Reviewed
+        reviewer_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Reviewer Id
+        reviewed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Reviewed At
+        recommendation_version:
+          type: integer
+          title: Recommendation Version
+      type: object
+      required:
+      - reviewed
+      - reviewer_id
+      - reviewed_at
+      - recommendation_version
+      title: EvidenceReview
+    EvidenceReviewReport:
+      properties:
+        numerator:
+          type: integer
+          title: Numerator
+        denominator:
+          type: integer
+          title: Denominator
+        unmeasured_count:
+          type: integer
+          title: Unmeasured Count
+        rate_percent:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Rate Percent
+        status:
+          type: string
+          enum:
+          - AVAILABLE
+          - UNAVAILABLE
+          - UNMEASURED
+          title: Status
+      type: object
+      required:
+      - numerator
+      - denominator
+      - unmeasured_count
+      - rate_percent
+      - status
+      title: EvidenceReviewReport
+    MonthlyReportData:
+      properties:
+        month:
+          type: string
+          title: Month
+        period_start:
+          type: string
+          format: date-time
+          title: Period Start
+        period_end:
+          type: string
+          format: date-time
+          title: Period End
+        queried_at:
+          type: string
+          format: date-time
+          title: Queried At
+        activity:
+          $ref: '#/components/schemas/ActivityReport'
+        data_mode:
+          type: string
+          const: DEMO
+          title: Data Mode
+          default: DEMO
+      type: object
+      required:
+      - month
+      - period_start
+      - period_end
+      - queried_at
+      - activity
+      title: MonthlyReportData
+    NextCheckAdvice:
+      properties:
+        status:
+          type: string
+          enum:
+          - RECOMMENDED
+          - PENDING
+          - CHECK_REQUIRED
+          - NOT_APPLICABLE
+          title: Status
+        recommended_next_check_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Recommended Next Check Date
+        is_overdue:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Overdue
+        interval_days:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Interval Days
+        reason:
+          type: string
+          title: Reason
+        risk_snapshot_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Risk Snapshot Id
+        risk_grade:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Risk Grade
+      type: object
+      required:
+      - status
+      - recommended_next_check_date
+      - interval_days
+      - reason
+      title: NextCheckAdvice
+    ReferralAdvice:
+      properties:
+        target_organization_id:
+          type: string
+          format: uuid
+          title: Target Organization Id
+        organization_name:
+          type: string
+          title: Organization Name
+        service_type:
+          type: string
+          title: Service Type
+        service_description:
+          type: string
+          title: Service Description
+        question_codes:
+          items:
+            type: string
+          type: array
+          title: Question Codes
+        reason:
+          type: string
+          title: Reason
+        requested_action:
+          type: string
+          title: Requested Action
+      type: object
+      required:
+      - target_organization_id
+      - organization_name
+      - service_type
+      - service_description
+      - question_codes
+      - reason
+      - requested_action
+      title: ReferralAdvice
+    ReportBenefitAction:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+        benefit_id:
+          type: string
+          format: uuid
+          title: Benefit Id
+        action_id:
+          type: string
+          format: uuid
+          title: Action Id
+        action:
+          type: string
+          title: Action
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        contact_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Contact Id
+        contact_link_status:
+          type: string
+          enum:
+          - LINKED
+          - STANDALONE
+          - UNKNOWN
+          title: Contact Link Status
+        contact_channel:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Channel
+        contact_occurred_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Contact Occurred At
+      type: object
+      required:
+      - client_id
+      - benefit_id
+      - action_id
+      - action
+      - occurred_at
+      - contact_id
+      - contact_link_status
+      - contact_channel
+      - contact_occurred_at
+      title: ReportBenefitAction
+    ReportContact:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+        contact_id:
+          type: string
+          format: uuid
+          title: Contact Id
+        channel:
+          type: string
+          title: Channel
+        result:
+          type: string
+          title: Result
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        crisis_detected:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Crisis Detected
+        crisis_recorded_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Crisis Recorded At
+        no_action_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: No Action Reason
+      type: object
+      required:
+      - client_id
+      - contact_id
+      - channel
+      - result
+      - occurred_at
+      - crisis_detected
+      - crisis_recorded_at
+      - no_action_reason
+      title: ReportContact
+    ReportReferral:
+      properties:
+        client_id:
+          type: string
+          format: uuid
+          title: Client Id
+        contact_id:
+          type: string
+          format: uuid
+          title: Contact Id
+        referral_id:
+          type: string
+          format: uuid
+          title: Referral Id
+        status:
+          type: string
+          title: Status
+        occurred_at:
+          type: string
+          format: date-time
+          title: Occurred At
+        crisis_recorded_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Crisis Recorded At
+        requested_at:
+          type: string
+          format: date-time
+          title: Requested At
+        accepted_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Accepted At
+        completed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Completed At
+        crisis_measurement:
+          anyOf:
+          - type: string
+            enum:
+            - MEASURED
+            - PENDING
+            - REJECTED_BEFORE_ACCEPTANCE
+            - MISSING_TIME
+            - INVALID_ORDER
+          - type: 'null'
+          title: Crisis Measurement
+        within_72_hours:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Within 72 Hours
+        crisis_to_acceptance_hours:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Crisis To Acceptance Hours
+        contact_to_acceptance_hours:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Contact To Acceptance Hours
+        request_to_acceptance_hours:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Request To Acceptance Hours
+      type: object
+      required:
+      - client_id
+      - contact_id
+      - referral_id
+      - status
+      - occurred_at
+      - crisis_recorded_at
+      - requested_at
+      - accepted_at
+      - completed_at
+      - crisis_measurement
+      - within_72_hours
+      - crisis_to_acceptance_hours
+      - contact_to_acceptance_hours
+      - request_to_acceptance_hours
+      title: ReportReferral
+    SuccessResponse_ContactRecommendations_:
+      properties:
+        data:
+          $ref: '#/components/schemas/ContactRecommendations'
+        error:
+          type: 'null'
+          title: Error
+      type: object
+      required:
+      - data
+      - error
+      title: SuccessResponse[ContactRecommendations]
+    SuccessResponse_MonthlyReportData_:
+      properties:
+        data:
+          $ref: '#/components/schemas/MonthlyReportData'
+        error:
+          type: 'null'
+          title: Error
+      type: object
+      required:
+      - data
+      - error
+      title: SuccessResponse[MonthlyReportData]
   responses:
     LoginFailed:
-      description: 계정·비밀번호 불일치 또는 사용 불가능한 계정
+      description: 계정, 비밀번호 불일치 또는 사용 불가능한 계정
       content:
         application/json:
           schema:
