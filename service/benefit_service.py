@@ -109,6 +109,8 @@ def list_client_benefits(connection: Connection, user_id: UUID, client_id: UUID)
                    AS actions
             FROM (
                 SELECT ba.id AS action_id, ba.benefit_version_id, bv.rule_version, ba.actor_id,
+                       ba.contact_id, COALESCE(ba.contact_link_status,
+                           CASE WHEN ba.contact_id IS NULL THEN 'UNKNOWN' ELSE 'LINKED' END) AS contact_link_status,
                        ba.occurred_at, ba.action, ba.reason, ba.before_state, ba.after_state
                 FROM benefit_actions ba
                 JOIN benefit_versions bv ON bv.id = ba.benefit_version_id AND bv.benefit_id = b.id
@@ -159,6 +161,18 @@ def record_client_benefit_action(
 ) -> ClientBenefitActionData:
     client = get_contact_client(connection, user_id, client_id, lock=True)
     assignment = _current_assignment(connection, user_id, client_id)
+    if body.contact_id is not None:
+        contact = connection.execute(
+            """
+            SELECT result FROM contact_records
+            WHERE id = %s AND client_id = %s AND organization_id = %s AND region_id = %s AND worker_id = %s
+            """,
+            (body.contact_id, client_id, client["organization_id"], client["region_id"], user_id),
+        ).fetchone()
+        if not contact:
+            raise ApiError("CONTACT_NOT_FOUND", "연결 가능한 연락 기록이 없습니다.", status_code=404)
+        if contact["result"] != "SUCCESS":
+            raise ApiError("CONTACT_NOT_SUCCESSFUL", "성공한 방문 또는 전화만 연결할 수 있습니다.", status_code=422)
     program = connection.execute(
         f"""
         SELECT b.is_active, guidance.*
@@ -565,15 +579,17 @@ def _record_action(
         """
         INSERT INTO benefit_actions (
             id, client_benefit_id, benefit_version_id, actor_id, organization_id, region_id,
-            assignment_id, occurred_at, action, before_state, after_state, reason, mutation_request_id, action_index
+            assignment_id, occurred_at, action, before_state, after_state, reason, mutation_request_id, action_index,
+            contact_id, contact_link_status
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 1)
-        RETURNING id AS action_id, benefit_version_id, actor_id, occurred_at, action, reason, before_state, after_state
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 1, %s, %s)
+        RETURNING contact_id, contact_link_status, id AS action_id, benefit_version_id, actor_id, occurred_at, action, reason, before_state, after_state
         """,
         (
             uuid4(), client_benefit_id, benefit_version_id, user_id,
             client["organization_id"], client["region_id"], assignment_id, now, body.action,
             Jsonb(before.model_dump(mode="json")), Jsonb(after.model_dump(mode="json")), body.reason, request_id,
+            body.contact_id, "LINKED" if body.contact_id else "STANDALONE",
         ),
     ).fetchone()
 

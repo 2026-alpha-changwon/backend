@@ -5,7 +5,7 @@ from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StrictBool, StringConstraints, field_validator, model_validator
 
 from dto.client_dto import LocationInfo
 from dto.common_dto import PageData, PaginationQuery, SuccessResponse
@@ -43,7 +43,15 @@ class PlanClientInfo(BaseModel):
     region_name: str
 
 
+class EvidenceReview(BaseModel):
+    reviewed: bool
+    reviewer_id: UUID | None
+    reviewed_at: AwareDatetime | None
+    recommendation_version: int
+
+
 class PlanUpdatedData(BaseModel):
+    evidence_review: EvidenceReview | None = None
     plan_id: UUID
     version: int = Field(ge=1)
     channel: PlanChannel
@@ -60,6 +68,7 @@ class PlanListItem(PlanUpdatedData, PlanClientInfo):
     recommended_channel: PlanChannel
     rank: int | None = Field(ge=1, description="현재 조회 배치의 저장된 추천 순위")
     score: float | None = Field(description="계획에 연결된 위험점수 스냅샷의 점수")
+    needs_benefit_review: bool
     recommendation_reason: str
     last_success_at: AwareDatetime | None
 
@@ -94,6 +103,13 @@ class PlanUpdateRequest(BaseModel):
     channel: Literal["VISIT", "PHONE"] | None = None
     scheduled_at: AwareDatetime | None = Field(default=None, description="시간대를 포함한 예정 일시")
     reason: PlanReason | None = None
+    evidence_reviewed: StrictBool = Field(False, description="확정 시 담당자가 직접 근거를 확인한 경우에만 true")
+
+    @model_validator(mode="after")
+    def check_review_action(self):
+        if self.action != "CONFIRM" and self.evidence_reviewed:
+            raise ValueError("추천 근거 검토는 확정 시에만 기록합니다.")
+        return self
 
     @field_validator("scheduled_at", mode="before")
     @classmethod

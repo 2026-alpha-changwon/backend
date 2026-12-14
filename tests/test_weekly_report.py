@@ -3,7 +3,9 @@
 import os
 import unittest
 from datetime import datetime, time, timedelta
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+from service.activity_service import activity_report, review_report
 from uuid import uuid4
 
 from config.database import get_connection
@@ -22,7 +24,11 @@ class WeeklyReportRequestTests(test_clients.APIRequestCase):
                 self.assert_error("/reports/weekly", 422, "INVALID_REQUEST", params)
 
     def test_request_uses_current_worker(self):
+        connection = Mock()
+        connection.execute.return_value.fetchall.return_value = []
         report = WeeklyReportData.model_validate({
+            "activity": activity_report(connection, {"queried_at": None}),
+            "evidence_review": review_report(connection, {}),
             "week_start": "2026-12-14", "period_start": "2026-12-14T00:00:00+09:00",
             "period_end": "2026-12-21T00:00:00+09:00", "queried_at": "2026-12-14T09:00:00+09:00",
             "snapshot_id": None, "baseline_at": None, "policy_version": None, "assigned_count": None,

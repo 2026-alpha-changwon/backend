@@ -27,6 +27,7 @@ class ClientBenefitActionRequest(BaseModel):
         description="연결된 혜택은 현재 version, 처음 연결하는 혜택은 null",
     )
     benefit_version_id: UUID | None = Field(default=None, description="화면에서 확인한 현재 안내 버전 ID")
+    contact_id: UUID | None = Field(None, description="현장 행동은 해당 성공 연락 ID, 별도 상담은 생략")
     action: BenefitAction
     reason: BenefitNote | None = None
     receipt_status: Literal["CONFIRMED", "NOT_RECEIVING"] | None = None
@@ -121,6 +122,8 @@ class BenefitScreening(BaseModel):
 
 
 class BenefitActionRecord(BaseModel):
+    contact_id: UUID | None = None
+    contact_link_status: Literal["LINKED", "STANDALONE", "UNKNOWN"] = "UNKNOWN"
     action_id: UUID
     benefit_version_id: UUID
     rule_version: str

@@ -11,6 +11,8 @@ from psycopg import Connection
 from config.database import get_connection, get_write_connection
 from dto.common_dto import ErrorResponse
 from dto.contact_dto import ContactCreatedResponse, ContactCreateRequest, ContactFormResponse
+from dto.contact_dto import ContactRecommendationsResponse
+from service.contact_recommendation_service import get_recommendations
 from service import contact_service, contact_write_service, risk_calculation_service
 from util.authentication import get_current_user_id, get_current_writer_id
 from util.response import success_response
@@ -71,3 +73,14 @@ def _refresh_saved_contact_risk(user_id: UUID, client_id: UUID) -> None:
             risk_calculation_service.recalculate_risk(connection, user_id, client_id, skip_if_unpublished=True)
     except Exception as error:
         logging.getLogger(__name__).warning("현장 기록 저장 후 점수를 갱신하지 못했습니다. %s", type(error).__name__)
+
+
+@router.get(
+    "/{client_id}/contacts/{contact_id}/recommendations",
+    response_model=ContactRecommendationsResponse,
+    operation_id="getContactRecommendations",
+    summary="현장 기록의 다음 확인 권장일과 기관별 추천 조치 조회",
+    description="가상 시연 규칙입니다. 입력한 다음 확인일과 권장일을 함께 반환합니다. 기관 요청은 별도로 제출합니다.",
+)
+def get_contact_recommendations(client_id: UUID, contact_id: UUID, user_id: CurrentUser, connection: Database):
+    return success_response(get_recommendations(connection, user_id, client_id, contact_id))

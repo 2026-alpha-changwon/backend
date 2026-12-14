@@ -1,4 +1,4 @@
-"""R07 현장 기록 양식 조회와 저장의 요청·응답 형식입니다."""
+"""R07 현장 기록 양식 조회와 저장의 요청과 응답 형식입니다."""
 
 import re
 from datetime import date, datetime, timezone
@@ -68,8 +68,8 @@ class ContactCreateRequest(BaseModel):
     result: ContactResult
     crisis_detected: StrictBool | None = Field(default=None, description="미확인인 경우 null")
     memo: DatabaseText | None = Field(default=None, max_length=2_000)
-    next_check_date: date = Field(description="성공·실패·거부 모두 필수인 다음 확인 예정일")
-    no_action_reason: DatabaseText | None = None
+    next_check_date: date = Field(description="성공, 실패, 거부 모두 필수인 다음 확인 예정일")
+    no_action_reason: DatabaseText | None = Field(None, max_length=2000, description="성공 연락을 포함한 미조치 사유")
     plan_id: UUID | None = Field(default=None, description="연결할 확정 계획 ID")
     plan_version: int | None = Field(
         default=None, ge=1, le=2**63 - 1, strict=True, description="변경 충돌을 확인할 현재 계획의 version",
@@ -135,3 +135,41 @@ class ContactCreatedData(BaseModel):
 
 ContactFormResponse = SuccessResponse[ContactFormData]
 ContactCreatedResponse = SuccessResponse[ContactCreatedData]
+
+
+class NextCheckAdvice(BaseModel):
+    status: Literal["RECOMMENDED", "PENDING", "CHECK_REQUIRED", "NOT_APPLICABLE"]
+    recommended_next_check_date: date | None
+    is_overdue: bool | None = None
+    interval_days: int | None
+    reason: str
+    risk_snapshot_id: UUID | None = None
+    risk_grade: str | None = None
+
+
+class ReferralAdvice(BaseModel):
+    target_organization_id: UUID
+    organization_name: str
+    service_type: str
+    service_description: str
+    question_codes: list[str]
+    reason: str
+    requested_action: str
+
+
+class ContactRecommendations(BaseModel):
+    contact_id: UUID
+    checklist_version_id: UUID
+    version_code: str
+    occurred_at: AwareDatetime
+    next_check_date: date
+    crisis_recorded_at: AwareDatetime | None
+    as_of_at: AwareDatetime
+    rule_version: Literal["DEMO-FOLLOWUP-2026-01"] = "DEMO-FOLLOWUP-2026-01"
+    data_mode: Literal["DEMO"] = "DEMO"
+    next_check: NextCheckAdvice
+    referrals: list[ReferralAdvice]
+    manual_question_codes: list[str]
+
+
+ContactRecommendationsResponse = SuccessResponse[ContactRecommendations]

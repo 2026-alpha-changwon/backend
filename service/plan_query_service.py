@@ -126,6 +126,16 @@ def list_plans(connection: Connection, user_id: UUID, query: PlanListQuery) -> P
                        plan.region_id, plan.region_name, plan.recommended_channel, plan.channel,
                        CASE WHEN plan.batch_id = %(batch_id)s THEN plan.rank END AS rank,
                        snapshot.score, plan.recommendation_reason,
+                       EXISTS (SELECT 1 FROM client_benefits cb WHERE cb.client_id = plan.client_id
+                               AND cb.support_status = 'NEEDS_REVIEW') AS needs_benefit_review,
+                       CASE WHEN plan.review_status = 'CONFIRMED' THEN (
+                         SELECT CASE WHEN e.evidence_reviewed IS NOT NULL THEN jsonb_build_object(
+                             'reviewed', e.evidence_reviewed, 'recommendation_version', e.recommendation_version,
+                             'reviewer_id', CASE WHEN e.evidence_reviewed THEN e.actor_id END,
+                             'reviewed_at', CASE WHEN e.evidence_reviewed THEN e.occurred_at END) END
+                         FROM care_plan_events e WHERE e.plan_id = plan.plan_id AND e.action = 'CONFIRMED'
+                         ORDER BY e.plan_version DESC LIMIT 1
+                       ) END AS evidence_review,
                        plan.review_status, plan.execution_status, plan.scheduled_at,
                        plan.defer_reason, plan.channel_change_reason,
                        (

@@ -41,6 +41,9 @@ def update_plan(
         "expected_version": body.expected_version,
         "body": body.model_dump(mode="json", exclude={"request_key", "expected_version"}),
     }
+    # 이전 키의 기본 요청도 같은 본문으로 재시도할 수 있습니다.
+    if not body.evidence_reviewed:
+        request_payload["body"].pop("evidence_reviewed")
     request_id = uuid4()
     claimed = connection.execute(
         """
@@ -88,11 +91,12 @@ def update_plan(
             raise _version_conflict()
         record_plan_event(
             connection, plan_before=plan, plan_after=updated, actor_id=user_id,
-            request_id=request_id, action=action, reason=body.reason,
+            request_id=request_id, action=action, reason=body.reason, evidence_reviewed=body.evidence_reviewed,
         )
         plan = updated
 
     result = PlanUpdatedData(
+        evidence_review=latest_review(connection, plan_id) if plan["review_status"] == "CONFIRMED" else None,
         plan_id=plan_id, version=plan["version"], channel=plan["channel"], review_status=plan["review_status"],
         execution_status=plan["execution_status"], scheduled_at=plan["scheduled_at"],
         defer_reason=plan["defer_reason"], channel_change_reason=plan["channel_change_reason"],
@@ -225,22 +229,47 @@ def plan_state(plan: dict[str, Any]) -> dict[str, Any]:
     return state
 
 
+def latest_review(connection: Connection, plan_id: UUID):
+    return connection.execute(
+        """
+        SELECT evidence_reviewed AS reviewed, recommendation_version,
+               CASE WHEN evidence_reviewed THEN actor_id END AS reviewer_id,
+               CASE WHEN evidence_reviewed THEN occurred_at END AS reviewed_at
+        FROM care_plan_events
+        WHERE plan_id = %s AND action = 'CONFIRMED' AND evidence_reviewed IS NOT NULL
+        ORDER BY plan_version DESC LIMIT 1
+        """, (plan_id,),
+    ).fetchone()
+
+
 def record_plan_event(
     connection: Connection, *, plan_before: dict[str, Any] | None, plan_after: dict[str, Any],
     actor_id: UUID | None, request_id: UUID | None, action: str, reason: str | None = None,
+    evidence_reviewed: bool = False,
 ) -> None:
+    recommendation_version = None
+    if action == "CONFIRMED":
+        recommendation_version = connection.execute(
+            """
+            SELECT max(plan_version) AS version FROM care_plan_events
+            WHERE plan_id = %s AND plan_version < %s AND action IN ('GENERATED', 'REGENERATED')
+            """, (plan_after["id"], plan_after["version"]),
+        ).fetchone()["version"]
+        if recommendation_version is None:
+            raise ApiError("PLAN_HISTORY_CONFLICT", "추천 생성 이력을 확인할 수 없습니다.", status_code=409)
     connection.execute(
         """
         INSERT INTO care_plan_events (
             id, plan_id, plan_version, actor_id, occurred_at, action, reason,
-            before_state, after_state, mutation_request_id
+            before_state, after_state, mutation_request_id, evidence_reviewed, recommendation_version
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         (
             uuid4(), plan_after["id"], plan_after["version"], actor_id,
             plan_after["updated_at"], action, reason,
             Jsonb(plan_state(plan_before)) if plan_before is not None else None,
             Jsonb(plan_state(plan_after)), request_id,
+            evidence_reviewed if action == "CONFIRMED" else None, recommendation_version,
         ),
     )

@@ -1,17 +1,19 @@
 """기존 주초 명단을 읽고 주간 성공 기록을 고유 대상자 단위로 집계합니다."""
 
+from datetime import date, timedelta
 from uuid import UUID
 
 from psycopg import Connection
 
-from dto.report_dto import WeeklyReportData, WeeklyReportQuery
+from dto.report_dto import MonthlyReportData, MonthlyReportQuery, WeeklyReportData, WeeklyReportQuery
+from service.activity_service import activity_report, review_report
 from util.errors import ApiError
 
 
 _REPORT_CONTEXT = """
-SELECT worker.organization_id, transaction_timestamp() AS queried_at,
+SELECT worker.organization_id, statement_timestamp() AS queried_at,
        %(week_start)s::date::timestamp AT TIME ZONE 'Asia/Seoul' AS period_start,
-       (%(week_start)s::date + 7)::timestamp AT TIME ZONE 'Asia/Seoul' AS period_end
+       %(end_date)s::date::timestamp AT TIME ZONE 'Asia/Seoul' AS period_end
 FROM users worker JOIN organizations organization ON organization.id = worker.organization_id
 WHERE worker.id = %(user_id)s AND worker.is_active AND organization.is_active
 """
@@ -54,15 +56,19 @@ FROM baseline CROSS JOIN totals
 
 
 def get_weekly_report(connection: Connection, user_id: UUID, query: WeeklyReportQuery) -> WeeklyReportData:
-    params = {"user_id": user_id, "week_start": query.week_start}
+    params = {"user_id": user_id, "week_start": query.week_start, "end_date": query.week_start + timedelta(days=7)}
     context = connection.execute(_REPORT_CONTEXT, params).fetchone()
     if context is None:
         raise ApiError("AUTH_REQUIRED", "로그인이 필요합니다.", status_code=401)
 
     queried_at = context["queried_at"]
-    baseline = connection.execute(_REPORT_COUNTS, {**params, **context}).fetchone()
+    params.update(context)
+    activity = activity_report(connection, params)
+    reviews = review_report(connection, params)
+    baseline = connection.execute(_REPORT_COUNTS, params).fetchone()
     if baseline is None:
         return WeeklyReportData(
+            activity=activity, evidence_review=reviews,
             week_start=query.week_start, period_start=context["period_start"], period_end=context["period_end"],
             queried_at=queried_at, snapshot_id=None, baseline_at=None, policy_version=None, assigned_count=None,
             eligible_count=None, excluded_count=None, exclusion_counts=None, numerator=None, denominator=None,
@@ -72,7 +78,21 @@ def get_weekly_report(connection: Connection, user_id: UUID, query: WeeklyReport
     denominator = baseline["denominator"]
     rate_percent = round(baseline["numerator"] * 100 / denominator, 2) if denominator else None
     return WeeklyReportData(
+        activity=activity, evidence_review=reviews,
         week_start=query.week_start, queried_at=queried_at, rate_percent=rate_percent,
         status="AVAILABLE" if denominator else "UNAVAILABLE",
         unavailable_reason=None if denominator else "NO_ELIGIBLE_MEMBERS", **baseline,
+    )
+
+
+def get_monthly_report(connection: Connection, user_id: UUID, query: MonthlyReportQuery) -> MonthlyReportData:
+    start = date.fromisoformat(query.month + "-01")
+    end = date(start.year + int(start.month == 12), start.month % 12 + 1, 1)
+    params = {"user_id": user_id, "week_start": start, "end_date": end}
+    context = connection.execute(_REPORT_CONTEXT, params).fetchone()
+    if context is None:
+        raise ApiError("AUTH_REQUIRED", "로그인이 필요합니다.", status_code=401)
+    return MonthlyReportData(
+        month=query.month, period_start=context["period_start"], period_end=context["period_end"],
+        queried_at=context["queried_at"], activity=activity_report(connection, {**params, **context}),
     )

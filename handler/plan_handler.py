@@ -84,4 +84,5 @@ def generate_weekly_plans(payload: PlanGenerationRequest, user_id: CurrentWriter
     },
 )
 def update_plan(plan_id: UUID, payload: PlanUpdateRequest, user_id: CurrentWriter, connection: WriteDatabase):
-    return success_response(plan_update_service.update_plan(connection, user_id, plan_id, payload))
+    result = plan_update_service.update_plan(connection, user_id, plan_id, payload)
+    return success_response(result.model_dump(mode="json", exclude_unset=True))

@@ -160,16 +160,18 @@ WITH events AS (
                                WHEN 'FAILED' THEN '연락 실패' ELSE '연락 거부' END AS summary,
            jsonb_build_object(
                'channel', contact.channel, 'result', contact.result, 'memo', contact.memo,
+               'crisis_recorded_at', contact.crisis_recorded_at, 'version_code', checklist.version_code,
                'crisis_detected', contact.crisis_detected, 'next_check_date', contact.next_check_date,
                'no_action_reason', contact.no_action_reason, 'plan_id', contact.plan_id,
                'plan_version', contact.plan_version, 'checklist_version_id', contact.checklist_version_id,
                'answers', coalesce(answers.items, '[]'::jsonb)
            ) AS detail
     FROM contact_records contact
+    JOIN checklist_versions checklist ON checklist.id = contact.checklist_version_id
     JOIN users worker ON worker.id = contact.worker_id
     LEFT JOIN LATERAL (
         SELECT jsonb_agg(jsonb_build_object(
-            'question_id', question.id, 'question_text', question.label,
+            'question_code', question.question_code, 'question_id', question.id, 'question_text', question.label,
             'answer_code', answer.answer_code, 'note', answer.note
         ) ORDER BY question.sort_order, question.id) AS items
         FROM contact_answers answer
@@ -192,6 +194,8 @@ WITH events AS (
            jsonb_build_object(
                'client_benefit_id', client_benefit.id, 'benefit_id', benefit.id,
                'benefit_name', benefit.name, 'benefit_version_id', action.benefit_version_id,
+               'contact_link_status', COALESCE(action.contact_link_status,
+                   CASE WHEN action.contact_id IS NULL THEN 'UNKNOWN' ELSE 'LINKED' END),
                'contact_id', action.contact_id, 'action', action.action,
                'before_state', action.before_state, 'after_state', action.after_state,
                'reason', action.reason

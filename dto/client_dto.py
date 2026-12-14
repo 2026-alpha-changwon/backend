@@ -1,4 +1,4 @@
-"""R03 대상자 목록·상세·통합 이력의 요청과 응답 형식입니다."""
+"""R03 대상자 목록, 상세, 통합 이력의 요청과 응답 형식입니다."""
 
 from datetime import date
 from typing import Annotated, Literal, Self
@@ -104,7 +104,7 @@ class RiskSummary(BaseModel):
     grade: str | None
     calculation_status: Literal["PENDING", "RUNNING", "COMPLETE", "INCOMPLETE", "FAILED"]
     completeness: Literal["COMPLETE", "INCOMPLETE"] | None
-    stale: bool = Field(description="표시한 결과가 최신 입력·모델·실행과 맞지 않으면 true")
+    stale: bool = Field(description="표시한 결과가 최신 입력, 모델, 실행과 맞지 않으면 true")
     calculated_at: AwareDatetime | None
     summary: list[str] = Field(description="표시한 위험결과의 근거 요약. 계산 결과가 없으면 빈 배열")
 
@@ -122,7 +122,7 @@ class ClientListItem(BaseModel):
     last_attempt_at: AwareDatetime | None
     next_check_date: date | None = Field(description="최신 연락의 다음 확인일. 연락 기록이 없으면 null")
     needs_benefit_review: bool
-    field_info: dict[str, FieldInfo] = Field(description="자료 상태·출처·확인일. 상세에서 같은 규칙 사용")
+    field_info: dict[str, FieldInfo] = Field(description="자료 상태, 출처, 확인일. 상세에서 같은 규칙 사용")
 
 
 class ClientListData(PageData[ClientListItem]):
@@ -181,6 +181,7 @@ class ClientDetailData(ClientListItem):
 
 class ContactAnswer(BaseModel):
     question_id: UUID
+    question_code: str
     question_text: str
     answer_code: Literal["RISK_FOUND", "NO_RISK", "UNCONFIRMED", "NOT_APPLICABLE"]
     note: str | None
@@ -191,7 +192,9 @@ class ContactHistoryDetail(BaseModel):
     result: Literal["SUCCESS", "FAILED", "REFUSED"]
     memo: str | None
     crisis_detected: bool | None
-    next_check_date: date = Field(description="성공·실패·거부 모두 필수")
+    crisis_recorded_at: AwareDatetime | None
+    version_code: str
+    next_check_date: date = Field(description="성공, 실패, 거부 모두 필수")
     no_action_reason: str | None
     plan_id: UUID | None
     plan_version: int | None = Field(ge=1)
@@ -205,6 +208,7 @@ class BenefitHistoryDetail(BaseModel):
     benefit_name: str
     benefit_version_id: UUID
     contact_id: UUID | None
+    contact_link_status: Literal["LINKED", "STANDALONE", "UNKNOWN"]
     action: BenefitAction
     before_state: BenefitState
     after_state: BenefitState

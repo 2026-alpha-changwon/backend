@@ -30,7 +30,113 @@ class WeeklyReportQuery(BaseModel):
         return value
 
 
+class MonthlyReportQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    month: str = Field(pattern=r"^[0-9]{4}-(?:0[1-9]|1[0-2])$", description="한국 날짜 기준 YYYY-MM")
+
+    @field_validator("month")
+    @classmethod
+    def valid_month(cls, value: str) -> str:
+        if value.startswith("0000") or value == "9999-12":
+            raise ValueError("다음 달을 계산할 수 있는 연월이 필요합니다.")
+        return value
+
+
+class EvidenceReviewReport(BaseModel):
+    numerator: int
+    denominator: int
+    unmeasured_count: int
+    rate_percent: float | None
+    status: Literal["AVAILABLE", "UNAVAILABLE", "UNMEASURED"]
+
+
+class ReportContact(BaseModel):
+    client_id: UUID
+    contact_id: UUID
+    channel: str
+    result: str
+    occurred_at: AwareDatetime
+    crisis_detected: bool | None
+    crisis_recorded_at: AwareDatetime | None
+    no_action_reason: str | None
+
+
+class ReportBenefitAction(BaseModel):
+    client_id: UUID
+    benefit_id: UUID
+    action_id: UUID
+    action: str
+    occurred_at: AwareDatetime
+    contact_id: UUID | None
+    contact_link_status: Literal["LINKED", "STANDALONE", "UNKNOWN"]
+    contact_channel: str | None
+    contact_occurred_at: AwareDatetime | None
+
+
+class ReportReferral(BaseModel):
+    client_id: UUID
+    contact_id: UUID
+    referral_id: UUID
+    status: str
+    occurred_at: AwareDatetime
+    crisis_recorded_at: AwareDatetime | None
+    requested_at: AwareDatetime
+    accepted_at: AwareDatetime | None
+    completed_at: AwareDatetime | None
+    crisis_measurement: Literal["MEASURED", "PENDING", "REJECTED_BEFORE_ACCEPTANCE",
+                                "MISSING_TIME", "INVALID_ORDER"] | None
+    within_72_hours: bool | None
+    crisis_to_acceptance_hours: float | None
+    contact_to_acceptance_hours: float | None
+    request_to_acceptance_hours: float | None
+
+
+class CrisisAcceptanceReport(BaseModel):
+    numerator: int
+    denominator: int
+    rate_percent: float | None
+    status: Literal["AVAILABLE", "UNMEASURED"]
+    average_hours: float | None
+    pending_count: int
+    overdue_pending_count: int
+    rejected_before_acceptance_count: int
+    missing_time_count: int
+    invalid_order_count: int
+
+
+class ActivityReport(BaseModel):
+    visit_count: int
+    phone_count: int
+    crisis_count: int
+    no_action_count: int
+    discovered_count: int
+    visit_discovered_count: int
+    application_assisted_count: int
+    referral_requested_count: int
+    referral_completed_count: int = Field(description="기간 안에 완료된 요청 수")
+    requested_then_completed_count: int = Field(description="기간 안에 요청하고 조회 시점까지 완료된 수")
+    referral_completion_rate_percent: float | None
+    crisis_acceptance: CrisisAcceptanceReport
+    contacts: list[ReportContact]
+    benefit_actions: list[ReportBenefitAction]
+    referrals: list[ReportReferral]
+
+
+class MonthlyReportData(BaseModel):
+    month: str
+    period_start: AwareDatetime
+    period_end: AwareDatetime
+    queried_at: AwareDatetime
+    activity: ActivityReport
+    data_mode: Literal["DEMO"] = "DEMO"
+
+
+MonthlyReportResponse = SuccessResponse[MonthlyReportData]
+
+
 class WeeklyReportData(BaseModel):
+    activity: ActivityReport
+    evidence_review: EvidenceReviewReport
     week_start: date
     period_start: AwareDatetime = Field(description="포함하는 주간 시작 시각")
     period_end: AwareDatetime = Field(description="포함하지 않는 다음 주 시작 시각")

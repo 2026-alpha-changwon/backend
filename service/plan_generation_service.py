@@ -227,7 +227,9 @@ def _recommendation_inputs(connection: Connection, client_ids: list[UUID], as_of
             ORDER BY published_at DESC, id DESC LIMIT 1
         )
         SELECT client.id AS client_id, snapshot.id AS risk_snapshot_id,
-               snapshot.score, snapshot.grade, latest_contact.next_check_date
+               snapshot.score, snapshot.grade, latest_contact.next_check_date,
+               EXISTS (SELECT 1 FROM client_benefits b WHERE b.client_id = client.id
+                       AND b.support_status = 'NEEDS_REVIEW') AS needs_benefit_review
         FROM clients client
         LEFT JOIN risk_snapshots snapshot ON snapshot.client_id = client.id
                                          AND snapshot.run_id = client.calculation_run_id
@@ -254,7 +256,7 @@ def _recommendation_inputs(connection: Connection, client_ids: list[UUID], as_of
 
 def _ranking_policy(user_id: UUID) -> dict:
     return {
-        "version": "R05_WEEKLY_V1",
+        "version": "R05_WEEKLY_V2",
         "source": "AUTO",
         "scope_worker_id": str(user_id),
         "sort_keys": [{"field": "score", "direction": "DESC", "nulls": "LAST"}],
@@ -288,6 +290,8 @@ def _recommendation(candidate: dict, week_start: date) -> tuple[str, str]:
     if due is None:
         return "PHONE", "연락 이력이 없어 전화로 추가 확인이 필요합니다."
     if (due - week_start).days > 6:
+        if candidate.get("needs_benefit_review"):
+            return "PHONE", f"다음 확인일({due.isoformat()})은 선택 주간 이후이나 복지혜택 확인이 필요해 전화로 추천합니다."
         return "MONITOR", f"다음 확인일({due.isoformat()})이 선택 주간 이후입니다."
     due_reason = f"선택 주간 종료까지 확인이 필요한 대상자입니다. 다음 확인일은 {due.isoformat()}입니다."
     if candidate["grade"] == "HIGH":

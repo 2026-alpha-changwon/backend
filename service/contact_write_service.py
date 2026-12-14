@@ -275,16 +275,17 @@ def _insert_contact(
         INSERT INTO contact_records (
             id, client_id, worker_id, assignment_id, organization_id, region_id,
             plan_id, plan_version, checklist_version_id, channel, result, occurred_at, crisis_detected,
-            memo, next_check_date, no_action_reason, mutation_request_id
+            memo, next_check_date, no_action_reason, mutation_request_id, crisis_recorded_at
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                CASE WHEN %s IS TRUE THEN clock_timestamp() END)
         """,
         (
             contact_id, client_id, user_id, assignment_id, client["organization_id"], client["region_id"],
             payload.plan_id, plan_version_at_contact,
             payload.checklist_version_id, payload.channel, payload.result, payload.occurred_at,
             payload.crisis_detected, payload.memo, payload.next_check_date, payload.no_action_reason,
-            request_id,
+            request_id, payload.crisis_detected,
         ),
     )
     if payload.answers:
