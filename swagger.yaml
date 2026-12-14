@@ -2358,6 +2358,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
       security: []
+  /regions/{code}/weather:
+    get:
+      tags:
+      - Regions
+      summary: 창원시 폭염과 한파 특보 및 수집 상태 조회
+      description: 행정기관코드로 창원 특보구역의 주의보와 경보를 조회합니다. 수집 지연, 실패, 자료 부재 시 현재 발효 여부는 UNKNOWN입니다.
+      operationId: getRegionWeather
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[0-9]{10}$
+          title: Code
+      responses:
+        '200':
+          description: 창원 특보구역의 폭염과 한파 및 수집 상태
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse_RegionWeather_'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Content
+      security: []
 components:
   securitySchemes:
     CookieAuth:
@@ -2366,6 +2401,187 @@ components:
       name: session
       description: 로그인 성공 시 발급하는 세션 쿠키
   schemas:
+    RegionWeather:
+      properties:
+        region_code:
+          type: string
+          title: Region Code
+        region_name:
+          type: string
+          title: Region Name
+        area_code:
+          type: string
+          title: Area Code
+        area_name:
+          type: string
+          title: Area Name
+        supported_types:
+          items:
+            type: string
+            enum:
+            - HEAT
+            - COLD
+          type: array
+          title: Supported Types
+        source_url:
+          type: string
+          title: Source Url
+        area_source_url:
+          type: string
+          title: Area Source Url
+        as_of_at:
+          type: string
+          format: date-time
+          title: As Of At
+        reference_date:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Reference Date
+        last_success_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Success At
+        last_attempt_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Last Attempt At
+        valid_until:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Valid Until
+        fetch_status:
+          type: string
+          enum:
+          - SUCCESS
+          - DELAYED
+          - FAILED
+          - UNAVAILABLE
+          title: Fetch Status
+        alert_status:
+          type: string
+          enum:
+          - ACTIVE
+          - NONE
+          - UNKNOWN
+          title: Alert Status
+        active_alerts:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/WeatherAlert'
+            type: array
+          - type: 'null'
+          title: Active Alerts
+          description: 수집 상태를 확인할 수 없으면 null입니다.
+        scheduled_alerts:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/WeatherAlert'
+            type: array
+          - type: 'null'
+          title: Scheduled Alerts
+        released_alerts:
+          anyOf:
+          - items:
+              $ref: '#/components/schemas/WeatherAlert'
+            type: array
+          - type: 'null'
+          title: Released Alerts
+          description: 현재 원자료에 해제 시각이 있는 건만 포함합니다.
+      type: object
+      required:
+      - region_code
+      - region_name
+      - area_code
+      - area_name
+      - supported_types
+      - source_url
+      - area_source_url
+      - as_of_at
+      - reference_date
+      - last_success_at
+      - last_attempt_at
+      - valid_until
+      - fetch_status
+      - alert_status
+      - active_alerts
+      - scheduled_alerts
+      - released_alerts
+      title: RegionWeather
+    SuccessResponse_RegionWeather_:
+      properties:
+        data:
+          $ref: '#/components/schemas/RegionWeather'
+        error:
+          type: 'null'
+          title: Error
+      type: object
+      required:
+      - data
+      - error
+      title: SuccessResponse[RegionWeather]
+    WeatherAlert:
+      properties:
+        alert_id:
+          type: string
+          title: Alert Id
+        kind:
+          type: string
+          enum:
+          - HEAT
+          - COLD
+          title: Kind
+        severity:
+          type: string
+          enum:
+          - ADVISORY
+          - WARNING
+          title: Severity
+        area_code:
+          type: string
+          title: Area Code
+        source_region:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Region
+        issued_at:
+          type: string
+          format: date-time
+          title: Issued At
+        effective_at:
+          type: string
+          format: date-time
+          title: Effective At
+        ended_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Ended At
+          description: 공식 해제 시각이 확인된 경우에만 제공합니다.
+        source_url:
+          type: string
+          title: Source Url
+      type: object
+      required:
+      - alert_id
+      - kind
+      - severity
+      - area_code
+      - source_region
+      - issued_at
+      - effective_at
+      - ended_at
+      - source_url
+      title: WeatherAlert
     AssignmentSummary:
       properties:
         data_mode:

@@ -36,7 +36,7 @@ _OTHER_GYEONGNAM_CITIES = re.compile(
     r"(?:양산|김해|밀양|의령|함안|창녕|진주|통영|사천|거제|고성|남해|하동|산청|함양|거창|합천)"
     r"(?:시|군)?(?:동남부|서남부|서북부|북부|남부|중부|동부|서부|평지|산지)?"
 )
-_AREA_CODE = "KMA_CHANGWON"
+CHANGWON_AREA_CODE = "KMA_CHANGWON"
 _MAX_BYTES = 2_000_000
 
 
@@ -180,7 +180,7 @@ def parse_warnings(html: str, fetched_at: datetime) -> list[dict]:
             raise ValueError("기상특보의 발표시각 또는 발효시각을 확인할 수 없습니다.")
         alert_id = hashlib.sha256(f"{kind}:{level}:{issued_at}:{effective_at}".encode()).hexdigest()
         records[alert_id] = {
-            "alert_id": alert_id, "type": _TYPE[kind], "level": _LEVEL[level], "area_code": _AREA_CODE,
+            "alert_id": alert_id, "type": _TYPE[kind], "level": _LEVEL[level], "area_code": CHANGWON_AREA_CODE,
             "source_region": region, "issued_at": issued_at.isoformat(), "effective_at": effective_at.isoformat(),
             "ended_at": None, "source_url": WARNING_URL, "is_synthetic": False,
         }
@@ -212,7 +212,7 @@ def refresh_weather(cache_dir: Path, changwon_region_ids: list[UUID], validity: 
         "source_id": "KMA_WARNING_AREA_CHANGWON", "source_url": AREA_GUIDE_URL,
         "coverage": {"complete": True, "region_ids": region_ids},
         "records": [
-            {"area_code": _AREA_CODE, "name": "창원", "region_id": region_id, "valid_from": reference_date,
+            {"area_code": CHANGWON_AREA_CODE, "name": "창원", "region_id": region_id, "valid_from": reference_date,
              "valid_to": None, "mapping_source": AREA_GUIDE_URL}
             for region_id in region_ids
         ],
@@ -221,7 +221,7 @@ def refresh_weather(cache_dir: Path, changwon_region_ids: list[UUID], validity: 
         **base, "dataset_version": version, "source_sha256": hashlib.sha256(source).hexdigest(),
         "source_id": "KMA_CURRENT_WARNINGS", "source_url": WARNING_URL,
         "coverage": {
-            "complete": True, "area_codes": [_AREA_CODE], "alert_types": sorted(_TYPE.values()),
+            "complete": True, "area_codes": [CHANGWON_AREA_CODE], "alert_types": sorted(_TYPE.values()),
             "valid_from": fetched, "valid_to": (fetched_at + validity).isoformat(),
         },
         "records": alerts,
@@ -248,12 +248,16 @@ def _fetch_warnings(validity: timedelta) -> tuple[bytes, str, datetime]:
 def _mark_weather_failed(path: Path) -> None:
     try:
         dataset = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(dataset, dict) and dataset.get("fetch_status") == "SUCCESS":
-            dataset["fetch_status"] = "FAILED"
-            dataset["error_code"] = "KMA_REFRESH_FAILED"
-            dataset["refresh_checked_at"] = datetime.now(_SEOUL).isoformat()
-            _replace_json(path, dataset)
     except (OSError, ValueError):
+        dataset = {}
+    if not isinstance(dataset, dict):
+        dataset = {}
+    dataset.update(fetch_status="FAILED", error_code="KMA_REFRESH_FAILED",
+                   refresh_checked_at=datetime.now(_SEOUL).isoformat())
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _replace_json(path, dataset)
+    except OSError:
         return
 
 

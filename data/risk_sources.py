@@ -93,6 +93,92 @@ def load_environment_input(
     )
 
 
+def weather_alerts_by_area(alerts: dict, area_codes: set[str], as_of_at: datetime) -> tuple[list, list, list]:
+    """특보 구역과 유효성을 확인한 뒤 발효 중, 발효 예정, 해제 자료를 구분합니다."""
+    coverage = alerts["coverage"]
+    if (
+        not area_codes
+        or not area_codes <= _codes(coverage["area_codes"])
+        or not _ALERT_TYPES <= _codes(coverage["alert_types"])
+        or not _contains(_timestamp(coverage["valid_from"]), _timestamp(coverage["valid_to"]), as_of_at)
+    ):
+        raise ValueError("특보 자료를 검증할 수 없습니다.")
+
+    active, scheduled, released = [], [], []
+    for record in alerts["records"]:
+        if record["area_code"] not in area_codes:
+            continue
+        kind, severity = record["type"], record["level"]
+        if kind not in _ALERT_TYPES or severity not in _ALERT_LEVELS or record["is_synthetic"] is not False:
+            raise ValueError("특보 자료를 검증할 수 없습니다.")
+        issued_at = _timestamp(record["issued_at"])
+        effective_at = _timestamp(record["effective_at"])
+        ended_at = _timestamp(record["ended_at"]) if record["ended_at"] is not None else None
+        if record.get("source_region") is not None:
+            _text(record["source_region"])
+        if issued_at > effective_at or (ended_at is not None and ended_at <= effective_at):
+            raise ValueError("특보 자료를 검증할 수 없습니다.")
+        if issued_at <= as_of_at:
+            group = active
+            if effective_at > as_of_at:
+                group = scheduled
+            elif ended_at is not None and ended_at <= as_of_at:
+                group = released
+            group.append({
+                "alert_id": _text(record["alert_id"]), "kind": kind, "severity": severity,
+                "area_code": record["area_code"], "source_url": _text(record["source_url"]),
+                "source_region": record.get("source_region"),
+                "issued_at": issued_at.isoformat(), "effective_at": effective_at.isoformat(),
+                "ended_at": ended_at.isoformat() if ended_at is not None else None,
+            })
+    for group in (active, scheduled, released):
+        group.sort(key=lambda record: (record["area_code"], record["alert_id"]))
+    return active, scheduled, released
+
+
+def read_weather_area(cache_dir: Path | None, area_code: str, as_of_at: datetime) -> dict:
+    """공개 특보구역 조회는 개인별 배정 UUID 없이 같은 특보 파일과 발효 기준을 사용합니다."""
+    result = dict(fetch_status="UNAVAILABLE", alert_status="UNKNOWN", active_alerts=None,
+                  scheduled_alerts=None, released_alerts=None, reference_date=None,
+                  last_attempt_at=None, last_success_at=None, valid_until=None)
+    if cache_dir is None:
+        return result
+    path = cache_dir / _WEATHER_ALERTS_FILE
+    raw = _read_dataset_file(path)
+    if raw is None and not path.exists():
+        return result
+    result["fetch_status"] = "FAILED"
+    if not isinstance(raw, dict):
+        return result
+    try:
+        attempted = _timestamp(raw.get("refresh_checked_at") or raw["fetched_at"])
+        if attempted > as_of_at:
+            return result
+        result["last_attempt_at"] = attempted
+        last_success = _timestamp(raw["last_success_at"])
+        if last_success > attempted:
+            return result
+        result["last_success_at"] = last_success
+        reference = date.fromisoformat(raw["reference_date"])
+        if reference > as_of_at.astimezone(_SEOUL).date():
+            return result
+        result["reference_date"] = reference
+        end = _timestamp(raw["coverage"]["valid_to"])
+        result["valid_until"] = end
+        alerts = _load_dataset(path, as_of_at, {path: raw})
+        if alerts["source_id"] != "KMA_CURRENT_WARNINGS" or end <= last_success:
+            return result
+        if as_of_at >= end:
+            result["fetch_status"] = "DELAYED"
+            return result
+        active, scheduled, released = weather_alerts_by_area(alerts, {area_code}, as_of_at)
+        result.update(fetch_status="SUCCESS", alert_status="ACTIVE" if active else "NONE",
+                      active_alerts=active, scheduled_alerts=scheduled, released_alerts=released)
+    except (OSError, KeyError, TypeError, ValueError, OverflowError):
+        pass
+    return result
+
+
 def load_weather_input(
     cache_dir: Path, region_id: UUID, as_of_at: datetime, *, cache_files: RiskCacheFiles | None = None,
 ) -> CachedRiskSource | None:
@@ -111,39 +197,10 @@ def load_weather_input(
         area_codes = {_text(record["area_code"]) for record in mapped}
         for record in mapped:
             _text(record["mapping_source"])
-        coverage = alerts["coverage"]
-        if (
-            not area_codes
-            or not area_codes <= _codes(coverage["area_codes"])
-            or not _ALERT_TYPES <= _codes(coverage["alert_types"])
-            or not _contains(_timestamp(coverage["valid_from"]), _timestamp(coverage["valid_to"]), as_of_at)
-        ):
-            return None
-
-        active = []
-        for record in alerts["records"]:
-            if record["area_code"] not in area_codes:
-                continue
-            kind, severity = record["type"], record["level"]
-            if kind not in _ALERT_TYPES or severity not in _ALERT_LEVELS or record["is_synthetic"] is not False:
-                return None
-            issued_at = _timestamp(record["issued_at"])
-            effective_at = _timestamp(record["effective_at"])
-            ended_at = _timestamp(record["ended_at"]) if record["ended_at"] is not None else None
-            if issued_at > effective_at or (ended_at is not None and ended_at <= effective_at):
-                return None
-            if issued_at <= as_of_at and _contains(effective_at, ended_at, as_of_at):
-                active.append({
-                    "alert_id": _text(record["alert_id"]), "kind": kind, "severity": severity,
-                    "area_code": record["area_code"], "source_url": _text(record["source_url"]),
-                    "source_region": record.get("source_region"),
-                    "issued_at": issued_at.isoformat(), "effective_at": effective_at.isoformat(),
-                    "ended_at": ended_at.isoformat() if ended_at is not None else None,
-                })
+        active, _, _ = weather_alerts_by_area(alerts, area_codes, as_of_at)
     except (OSError, KeyError, TypeError, ValueError, OverflowError):
         return None
 
-    active.sort(key=lambda record: (record["area_code"], record["alert_id"]))
     return CachedRiskSource(
         value=[{"kind": record["kind"], "severity": record["severity"]} for record in active],
         source_label="기상특보 자료", source_url=alerts["source_url"],

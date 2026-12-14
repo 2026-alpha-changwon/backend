@@ -17,6 +17,7 @@ from handler.referral_handler import router as referral_router
 from handler.region_handler import router as region_router
 from handler.report_handler import router as report_router
 from handler.risk_handler import router as risk_router
+from handler.weather_handler import router as weather_router
 from util.errors import ApiError
 from util.response import error_response
 
@@ -46,6 +47,7 @@ app.include_router(benefit_router)
 app.include_router(referral_router)
 app.include_router(report_router)
 app.include_router(region_router)
+app.include_router(weather_router)
 
 
 @app.exception_handler(ApiError)
